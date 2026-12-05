@@ -46,6 +46,11 @@ A LinkedIn request carries no context, a personal note is paywalled, and the oth
 - Joining needs some internet. Without it, it falls back to QR codes, one by one.
 - Clearing your browser erases everything you didn't export.
 
+## Two constraints and their workarounds
+
+- **No API access.** LinkedIn and the other networks have no public API for sending connection requests, and their terms forbid automating it. Workaround: links. Each card carries a direct profile link built from the person's handle, so Connect is one tap on the right profile. The app marks which links you opened; it cannot see whether a request was sent or accepted.
+- **No account, so no server memory.** Workaround: on-device save. The card, tables and notes live in the browser's local storage, and a service worker keeps the app usable offline. Nothing syncs between devices, and clearing browsing data or a private tab erases it, hence the export menu.
+
 ## How the connection works
 
 - Phones form a WebRTC mesh (PeerJS): each phone connects directly to every other phone over encrypted data channels (DTLS). Nobody hosts.
