@@ -427,12 +427,10 @@
     var ppl = deckPeople(), deck = $("deck"); clear(deck);
     var n = ppl.length; if (deckIdx > n - 1) deckIdx = Math.max(0, n - 1);
     if (!n) { deck.appendChild(el("div", { cls: "card top" }, [el("p", { cls: "nm", text: "Waiting for cards…" }), el("p", { cls: "ab", text: "Cards arrive as each phone connects." })])); $("deckN").textContent = ""; $("noteBox").hidden = true; $("prevBtn").disabled = $("nextBtn").disabled = true; return; }
-    for (var j = Math.min(deckIdx + 2, n - 1); j >= deckIdx; j--) {
-      var pos = j - deckIdx, cls = pos === 0 ? "card top" : "card under" + pos;
-      deck.appendChild(personCard(ppl[j], cls));
-    }
+    // a loop, not a line: the card you flip goes to the bottom of the pile and comes round again
+    for (var pos = Math.min(2, n - 1); pos >= 0; pos--) deck.appendChild(personCard(ppl[(deckIdx + pos) % n], pos === 0 ? "card top" : "card under" + pos));
     $("deckN").textContent = (deckIdx + 1) + " / " + n;
-    $("prevBtn").disabled = deckIdx === 0; $("nextBtn").disabled = deckIdx >= n - 1;
+    $("prevBtn").disabled = $("nextBtn").disabled = n < 2;
     var cur = ppl[deckIdx];
     $("noteBox").hidden = !cur;
     if (cur) { $("noteLabel").textContent = "Why I connected · private"; if (document.activeElement !== $("noteTa")) $("noteTa").value = getNote(cur.id); }
@@ -448,7 +446,7 @@
     var art = { cls: cls, "aria-label": m.name }; if (cls !== "card top") art["aria-hidden"] = "true";
     return el("article", art, [el("p", { cls: "nm", text: m.name }), m.pro ? el("p", { cls: "pr", text: m.pro }) : null, m.aff ? el("p", { cls: "af", text: m.aff }) : null, m.about ? el("p", { cls: "ab", text: m.about }) : null, m.offline && !viewing ? el("p", { cls: "small muted", text: "Reconnecting…" }) : null, links]);
   }
-  function go(dir) { var ppl = deckPeople(), k = Math.max(0, Math.min(ppl.length - 1, deckIdx + dir)); if (k === deckIdx) return; deckIdx = k; renderDeck(); var cur = ppl[deckIdx]; $("announce").textContent = cur ? cur.name + (cur.about ? ", " + cur.about : "") + ". " + (deckIdx + 1) + " of " + ppl.length : "End of the deck."; }
+  function go(dir) { var ppl = deckPeople(), n = ppl.length; if (n < 2) return; var k = (deckIdx + dir + n) % n; deckIdx = k; renderDeck(); var cur = ppl[deckIdx]; $("announce").textContent = cur ? cur.name + (cur.about ? ", " + cur.about : "") + ". " + (deckIdx + 1) + " of " + ppl.length : ""; }
   $("prevBtn").addEventListener("click", function () { go(-1); });
   $("nextBtn").addEventListener("click", function () { go(1); });
   document.addEventListener("keydown", function (e) { if ($("viewDeck").hidden || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });

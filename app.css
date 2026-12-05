@@ -60,7 +60,7 @@ input[type=text], input[type=email], input[type=tel], textarea { font: 1rem var(
 textarea { min-height: 4.5rem; resize: vertical; }
 .field { display: flex; flex-direction: column; gap: 0.3rem; }
 .err { color: var(--ret); font-size: 0.9rem; }
-details > summary { cursor: pointer; font-weight: 700; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; list-style: none; padding: 0.65rem 1.1rem; border: 1.5px solid var(--ink); border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px; }
+details > summary { cursor: pointer; font-weight: 700; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; list-style: none; padding: 0.65rem 0; border-bottom: 1px dashed var(--line); }
 details > summary::-webkit-details-marker { display: none; }
 details[open] > summary { margin-bottom: 1.1rem; }
 .at { position: relative; }
