@@ -10,7 +10,7 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast("This browser won't save. Export to keep things."); return false; } }
   };
   var toastT;
-  function toast(m) { var t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 2600); }
+  function toast(m) { var t = $("toast"), a = $("announce"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 5000); a.textContent = ""; setTimeout(function () { a.textContent = m; }, 50); } // shown for sighted users, spoken once through the live region
   function el(tag, props, kids) { var e = document.createElement(tag); if (props) Object.keys(props).forEach(function (k) { if (k === "text") e.textContent = props[k]; else if (k === "cls") e.className = props[k]; else e.setAttribute(k, props[k]); }); (kids || []).forEach(function (c) { if (c) e.appendChild(c); }); return e; }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
   function sub(m) { return [m.aff, m.about].filter(Boolean).join(" · "); }
@@ -291,7 +291,7 @@
   function tellAll(msg) { if (!room || demo) return; Object.keys(room.links).forEach(function (k) { if (room.links[k].open) send(room.links[k].conn, msg); }); }
   function refresh() { if (!room) return; if (room.started) { renderDeck(); if (!demo) setStatus(connectedText(), missing().length ? "" : "on"); keep(); } else renderLobby(); }
   function connectedText() { var m = missing().length; return m ? "Reconnecting to " + m + (m === 1 ? " person…" : " people…") : "Everyone connected"; }
-  function announce(t) { var a = $("announce"); a.textContent = ""; setTimeout(function () { a.textContent = t; }, 50); toast(t); }
+  function announce(t) { toast(t); }
 
   function leaveRoom() {
     var r = room; if (!r) return;
@@ -400,7 +400,8 @@
       a.addEventListener("click", function () { setDone(p.k, v); a.classList.add("did"); });
       links.appendChild(a);
     });
-    return el("article", { cls: cls, "aria-label": m.name }, [el("p", { cls: "nm", text: m.name }), m.aff ? el("p", { cls: "af", text: m.aff }) : null, m.about ? el("p", { cls: "ab", text: m.about }) : null, m.offline && !viewing ? el("p", { cls: "small muted", text: "Reconnecting…" }) : null, links]);
+    var art = { cls: cls, "aria-label": m.name }; if (cls !== "card top") art["aria-hidden"] = "true";
+    return el("article", art, [el("p", { cls: "nm", text: m.name }), m.aff ? el("p", { cls: "af", text: m.aff }) : null, m.about ? el("p", { cls: "ab", text: m.about }) : null, m.offline && !viewing ? el("p", { cls: "small muted", text: "Reconnecting…" }) : null, links]);
   }
   function go(dir) { var ppl = deckPeople(), k = Math.max(0, Math.min(ppl.length - 1, deckIdx + dir)); if (k === deckIdx) return; deckIdx = k; renderDeck(); var cur = ppl[deckIdx]; $("announce").textContent = cur ? cur.name + (cur.about ? ", " + cur.about : "") + ". " + (deckIdx + 1) + " of " + ppl.length : "End of the deck."; }
   $("prevBtn").addEventListener("click", function () { go(-1); });
@@ -515,11 +516,19 @@
     else download(s + ".vcf", "text/vcard", rows.map(vcard).join("\r\n") + "\r\n");
     return true;
   }
-  $("xlsxBtn").addEventListener("click", function () { exp("xlsx", currentRecs()); });
-  $("csvBtn").addEventListener("click", function () { exp("csv", currentRecs()); });
-  $("vcfBtn").addEventListener("click", function () { exp("vcf", currentRecs()); });
-  $("allXlsx").addEventListener("click", function () { exp("xlsx", rooms()); });
-  $("allCsv").addEventListener("click", function () { exp("csv", rooms()); });
+  // One Export menu. Contacts first: on a phone a .vcf opens straight into the address book. Text goes through the share sheet.
+  function asText(recs) { return rowsOf(recs).map(function (r) { return [r.name, [r.aff, r.about].filter(Boolean).join(" · "), r.group + ", " + r.date, r.note ? "Note: " + r.note : ""].concat(PLATFORMS.map(function (p) { return r[p.k]; })).filter(Boolean).join("\n"); }).join("\n\n"); }
+  function shareText(recs) {
+    var t = asText(recs); if (!t) { toast("Nobody to export yet."); return; }
+    if (navigator.share) navigator.share({ title: stem(recs), text: t }).catch(function () {});
+    else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast("Copied."); }, function () { download(stem(recs) + ".txt", "text/plain", t); });
+    else download(stem(recs) + ".txt", "text/plain", t);
+  }
+  function exportMenu(box, get) {
+    [["Contacts (.vcf)", function () { exp("vcf", get()); }], [navigator.share ? "Share as text" : "Copy as text", function () { shareText(get()); }], ["Excel (.xlsx)", function () { exp("xlsx", get()); }], ["Sheets (.csv)", function () { exp("csv", get()); }]]
+      .forEach(function (o) { var b = el("button", { cls: "ghost block", type: "button", text: o[0] }); b.addEventListener("click", o[1]); box.appendChild(b); });
+  }
+  exportMenu($("expRow"), currentRecs); exportMenu($("expAllRow"), rooms);
 
   // ---------- Return: the one way out of anything ----------
   function doReturn() { viewing = null; leaveRoom(); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} enterLobby(null); }

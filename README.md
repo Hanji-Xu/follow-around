@@ -11,7 +11,7 @@ Built for the [CHI 2027 Digital Experience Competition](https://chidigitalexperi
 3. **Names pop in.** As each phone arrives you see their name and what they work on, announced to screen readers too. Links are not shared yet.
 4. **Anyone presses Start** once everyone expected is listed. The room then locks: nobody new can join, and a late or wrong arrival is told to press Return.
 5. **Swipe the deck.** Each person's card, one at a time, with Connect on LinkedIn (and Follow on the rest) one tap away. Write a private "why I connected" note on each card. Name the group together (default "CHI Group #1234"; anyone can rename it, newest edit wins) and keep private notes on the group.
-6. **Keep it.** The room is kept in your browser for good. Export to Excel (.xlsx), Google Sheets (.csv) or your contacts (.vcf, with your note inside).
+6. **Keep it.** The room is kept in your browser for good. One Export menu: contacts (.vcf, opens straight into a phone's address book, with your note inside), share or copy as plain text, Excel (.xlsx) or Sheets (.csv).
 
 **Return** is red and always does the same thing: leave, and get a fresh code. In the lobby it is the red ↻ beside the code; everywhere else it is the red ← at the top left. Wrong room, someone pressed Start too early, anything odd: Return.
 
@@ -21,7 +21,7 @@ The interface borrows from the first decade of the web, when linking to someone 
 
 ## Why not just LinkedIn?
 
-A LinkedIn request carries no context, a personal note is paywalled, and the other person may never accept. Follow Round keeps the context (where you met, what they work on, why you connected) on your phone whether or not anyone accepts. Each Connect press stays the person's own: the networks have no public API for it and forbid bots, so the app never touches anyone's account.
+A LinkedIn request carries no context, a personal note is paywalled, and the other person may never accept. Connections made by passing phones around are lossy too: searches go unsaved, requests are forgotten, and whoever is shy or at the far end of the table gets left out. Here everyone joins the same way at the same moment. Follow Round keeps the context (where you met, what they work on, why you connected) on your phone whether or not anyone accepts. Each Connect press stays the person's own: the networks have no public API for it and forbid bots, so the app never touches anyone's account.
 
 ## How the connection works
 
@@ -41,8 +41,10 @@ A LinkedIn request carries no context, a personal note is paywalled, and the oth
 
 ## Accessibility
 
-- System fonts at 18 px, 48 px targets, high-contrast light and dark themes following the system, works at 320 px width and 200% zoom.
-- Joins and each card are announced through live regions; the code is read digit by digit. The deck works with buttons and arrow keys as well as swiping. Reduced motion is respected.
+- No axe-core violations (WCAG 2.0/2.1/2.2 A and AA, plus best practices) on the card, lobby, deck, export and rooms screens, in light and dark themes.
+- Text contrast is AA or better in both themes; the lighter display blue is used only for the large room code. Targets are at least 44 px. No sideways scrolling at 320 px wide.
+- Screen readers: every join, Start, and card change is spoken once through a polite live region; symbol buttons (←, ↻, ‹ ›) have full spoken names; links say "Connect with NAME on LinkedIn"; cards underneath the top of the deck are hidden from assistive tech.
+- The deck works with buttons and arrow keys as well as swiping. Reduced motion is respected. Messages stay on screen for 5 seconds.
 
 ## Lightweight
 

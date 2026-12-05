@@ -50,7 +50,7 @@
         <p class="status" id="lobbyStatus" role="status" aria-live="polite">Opening…</p>
       </div>
       <ul class="people" id="lobbyPeople" aria-label="People in this room"></ul>
-      <p class="sr" id="announce" aria-live="assertive"></p>
+      
       <button class="go block" id="startBtn" type="button" disabled>Start</button>
       <div class="panel">
         <label for="joinCode" id="joinLabel">Join a code</label>
@@ -63,7 +63,8 @@
     </section>
 
     <!-- 3. the deck -->
-    <section class="view" id="viewDeck" hidden aria-labelledby="deckTitle">
+    <section class="view" id="viewDeck" hidden aria-labelledby="deckH">
+      <h1 class="sr" id="deckH">Room cards</h1>
       <div class="field">
         <label for="grpName" id="deckTitle" class="sr">Group name, shared, anyone here can change it</label>
         <input id="grpName" class="grp" type="text" maxlength="80" enterkeyhint="done">
@@ -82,29 +83,20 @@
       <details class="panel"><summary>Group notes · private</summary>
         <textarea id="grpNotes" maxlength="1000" aria-label="My notes on this group, private" placeholder="…"></textarea>
       </details>
-      <div class="panel">
-        <h2 class="sr">Export</h2>
-        <div class="row">
-          <button class="ghost" id="xlsxBtn" type="button">.xlsx</button>
-          <button class="ghost" id="csvBtn" type="button">.csv</button>
-          <button class="ghost" id="vcfBtn" type="button">.vcf</button>
-        </div>
-              </div>
+      <details class="panel"><summary>Export</summary><div class="stack" id="expRow"></div></details>
     </section>
 
     <!-- 4. rooms kept on this phone -->
     <section class="view" id="viewRooms" hidden aria-labelledby="roomsTitle">
       <h1 id="roomsTitle">rooms</h1>
       <ul class="people saved" id="roomsList"></ul>
-      <div class="row">
-        <button class="ghost" id="allXlsx" type="button">All · .xlsx</button>
-        <button class="ghost" id="allCsv" type="button">All · .csv</button>
-      </div>
+      <details class="panel"><summary>Export all</summary><div class="stack" id="expAllRow"></div></details>
     </section>
   </main>
-  <p class="small muted foot">Your card, rooms and notes are remembered by this browser, on this phone only. Clearing browsing data or a private tab erases them. <a id="srcLink" href="https://github.com/Hanji-Xu/follow-around" rel="noopener noreferrer">Source</a></p>
+  <footer class="small muted foot">Your card, rooms and notes are remembered by this browser, on this phone only. Clearing browsing data or a private tab erases them. <a id="srcLink" href="https://github.com/Hanji-Xu/follow-around" rel="noopener noreferrer">Source</a></footer>
 </div>
-<div class="toast" id="toast" role="status" hidden></div>
+<p class="sr" id="announce" aria-live="polite"></p>
+<div class="toast" id="toast" aria-hidden="true" hidden></div>
 
 </body>
 </html>
