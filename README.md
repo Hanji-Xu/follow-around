@@ -17,7 +17,7 @@ Built for the [CHI 2027 Digital Experience Competition](https://chidigitalexperi
 
 ## Look
 
-The interface borrows from the first decade of the web, when linking to someone was the whole point. Cream paper, one serif (Times) for every word, a typewriter face for numbers only, and plenty of empty space. The blue is typewriter-ribbon blue (#0a84c8) at display size, with a darker cut (#0a6aa3) where small text needs AA contrast. A link turns visited-link purple once you have tapped it. Labels are short and symbols are standard (←, ↻, ↗, ‹ ›); every control still has a full spoken name for screen readers.
+The interface borrows from the first decade of the web, when linking to someone was the whole point. Cream paper, one monospace for every word, a typewriter face for numbers only, and plenty of empty space. The blue is typewriter-ribbon blue (#0a84c8) at display size, with a darker cut (#0a6aa3) where small text needs AA contrast. A link turns visited-link purple once you have tapped it. Labels are short and symbols are standard (←, ↻, ↗, ‹ ›); every control still has a full spoken name for screen readers.
 
 ## Why not just LinkedIn?
 

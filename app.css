@@ -1,11 +1,11 @@
 /* Follow Round v5: one column, system fonts, no images, no animation loops. The code and the deck are the loud things. */
 :root {
-  /* Paper, one serif for every word, typewriter only for numbers. Blue is the typewriter-ribbon blue (--blue) at display size and a darker cut of it (--accent) where small text needs contrast. Visited-link purple marks "connected". */
+  /* Paper, one monospace for every word, typewriter only for numbers. Blue is the typewriter-ribbon blue (--blue) at display size and a darker cut of it (--accent) where small text needs contrast. Visited-link purple marks "connected". */
   --bg: #fbf3e8; --surface: #fbf3e8; --ink: #161412; --muted: #5d574e; --line: #d9cfbd;
   --accent: #0a6aa3; --blue: #0a84c8; --accent-ink: #fbf3e8; --ret: #c0271d; --ret-ink: #fbf7ef; --done: #551a8b;
   --focus: #0a6aa3; --mono: var(--serif);
   --type: "American Typewriter", "Courier New", Courier, monospace;
-  --serif: "Times New Roman", Times, "Liberation Serif", serif;
+  --serif: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "DejaVu Sans Mono", monospace;
   --sans: var(--serif);
 }
 @media (prefers-color-scheme: dark) {
@@ -14,7 +14,7 @@
 :root[data-theme="dark"] { --bg: #16140f; --surface: #1f1c16; --ink: #f1e9da; --muted: #b3a994; --line: #3a342a; --accent: #5fb8ee; --blue: #2aa3e8; --accent-ink: #10151c; --ret: #ff6b5e; --ret-ink: #1a0503; --done: #c58af9; --focus: #5fb8ee; color-scheme: dark; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 1.125rem/1.45 var(--sans); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.5 var(--sans); }
 .wrap { max-width: 27rem; margin: 0 auto; padding: 1.25rem max(24px, env(safe-area-inset-right)) 4rem max(24px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 2.5rem; }
 section.view { display: flex; flex-direction: column; gap: 2.25rem; }
 [hidden] { display: none !important; }
@@ -27,9 +27,11 @@ a { color: var(--accent); }
 header.top { display: flex; align-items: center; gap: 0.6rem; }
 header.top nav { margin-left: auto; }
 .back { min-width: 48px; padding: 0; font: 700 1.5rem/1 var(--serif); border-radius: 50%; }
-.brand { font: 700 1.05rem var(--serif); color: var(--ink); text-decoration: none; }
+.brand { font: 700 1rem var(--serif); white-space: nowrap; color: var(--ink); text-decoration: none; }
 .brand b { color: var(--accent); }
 nav.top { display: flex; gap: 0.1rem; white-space: nowrap; }
+.ic { text-decoration: none; gap: 0.35rem; }
+.ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 button, .btn { font: inherit; font-weight: 700; border-radius: 4px; border: 2px solid transparent; padding: 0.65rem 1.1rem; min-height: 48px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; text-decoration: none; text-align: center; }
 .go { background: var(--accent); color: var(--accent-ink); }
 .ret { background: var(--ret); color: var(--ret-ink); }
@@ -43,7 +45,7 @@ button[disabled] { opacity: 0.45; cursor: not-allowed; }
 .row > * { flex: 1 1 auto; }
 .panel { display: flex; flex-direction: column; gap: 1.1rem; }
 label { font-weight: 700; display: block; }
-input[type=text], input[type=email], input[type=tel], textarea { font: 1.0625rem var(--mono); width: 100%; padding: 0.65rem 0.75rem; border: 0; border-bottom: 1.5px solid var(--line); border-radius: 0; padding-left: 0; padding-right: 0; background: transparent !important; background: var(--surface); color: var(--ink); min-height: 48px; }
+input[type=text], input[type=email], input[type=tel], textarea { font: 1rem var(--mono); width: 100%; padding: 0.65rem 0.75rem; border: 1.5px solid var(--ink); border-radius: 0; background: var(--surface); color: var(--ink); min-height: 48px; }
 textarea { min-height: 4.5rem; resize: vertical; }
 .field { display: flex; flex-direction: column; gap: 0.3rem; }
 .err { color: var(--ret); font-size: 0.9rem; }
@@ -77,7 +79,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
 .card.under1 { transform: translate(7px, 9px) rotate(1.5deg); z-index: 2; }
 .card.under2 { transform: translate(14px, 18px) rotate(3deg); z-index: 1; }
 .card.under1 > *, .card.under2 > * { visibility: hidden; }
-.card .nm { font: 700 1.9rem/1.05 var(--serif); overflow-wrap: anywhere; }
+.card .nm { font: 700 1.6rem/1.1 var(--serif); overflow-wrap: anywhere; }
 .card .af, .card .ab { font-family: var(--mono); font-size: 0.98rem; overflow-wrap: anywhere; }
 .card .af { color: var(--ink); font-weight: 700; } .card .ab { color: var(--muted); }
 .card .lk { display: flex; flex-direction: column; gap: 0.45rem; margin-top: auto; }
@@ -89,7 +91,8 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
 .deckbar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .deckbar button { min-width: 64px; font-size: 1.4rem; }
 .deckbar .n { font: 700 1.1rem var(--type); color: var(--blue); }
-.grp { font-weight: 700; font-size: 1.35rem !important; }
+.grp { font-weight: 700; font-size: 1.2rem !important; }
+::placeholder { color: var(--muted); opacity: 0.75; }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
 .toast { position: fixed; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 0.6rem 1rem; border-radius: 10px; font-weight: 700; max-width: calc(100% - 32px); z-index: 9; }
 .foot { padding-top: 1rem; }

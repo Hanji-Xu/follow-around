@@ -21,8 +21,8 @@
     <button class="ret back" id="retBtn" type="button" aria-label="Return: leave and get a fresh code" title="Return"><span aria-hidden="true">←</span></button>
     <a class="brand" href="#" id="brand">follow<b>·</b>round</a>
     <nav class="top" aria-label="Main">
-      <button class="link" id="navRooms" type="button">Rooms</button>
-      <button class="link" id="navCard" type="button">Card</button>
+      <button class="link ic" id="navRooms" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.700 6 6M14.500 14.200c.5-.1 1-.2 1.500-.2 3.300 0 6 2.700 6 6"/></svg>rooms</button>
+      <button class="link ic" id="navCard" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-8 8-8s8 3.600 8 8"/></svg>card</button>
     </nav>
   </header>
 
@@ -30,11 +30,11 @@
 
     <!-- 1. card first -->
     <section class="view" id="viewCard" hidden aria-labelledby="cardTitle">
-      <h1 id="cardTitle">Your card</h1>
+      <h1 id="cardTitle">your card</h1>
       <form id="cardForm" class="panel" novalidate>
-        <div class="field"><label for="f-name">Name</label><input id="f-name" type="text" autocomplete="name" maxlength="60" required></div>
-        <div class="field"><label for="f-aff">Affiliation</label><input id="f-aff" type="text" autocomplete="organization" maxlength="60" placeholder="RISD"></div>
-        <div class="field"><label for="f-about">Work or project</label><input id="f-about" type="text" maxlength="80" placeholder="Soft robotics for rest"></div>
+        <div class="field"><label for="f-name">Name</label><input id="f-name" type="text" autocomplete="name" maxlength="60" placeholder="Mike Wazowski" required></div>
+        <div class="field"><label for="f-aff">Affiliation</label><input id="f-aff" type="text" autocomplete="organization" maxlength="60" placeholder="Monsters University"></div>
+        <div class="field"><label for="f-about">Work or project</label><input id="f-about" type="text" maxlength="80" placeholder="Scream-to-laughter energy conversion"></div>
         <div id="fLinks" class="stack"></div>
         <details id="moreNets"><summary>More</summary><div id="fMore" class="stack"></div></details>
         <p class="err" id="cardErr" role="alert"></p>
@@ -94,7 +94,7 @@
 
     <!-- 4. rooms kept on this phone -->
     <section class="view" id="viewRooms" hidden aria-labelledby="roomsTitle">
-      <h1 id="roomsTitle">Rooms</h1>
+      <h1 id="roomsTitle">rooms</h1>
       <ul class="people saved" id="roomsList"></ul>
       <div class="row">
         <button class="ghost" id="allXlsx" type="button">All · .xlsx</button>
