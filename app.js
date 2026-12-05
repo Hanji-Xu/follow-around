@@ -633,7 +633,7 @@
   $("navRooms").addEventListener("click", function () { renderRooms(); show("viewRooms"); });
 
   // ---------- pretend people, for trying it alone and for the video ----------
-  var FAKE = [["demo-1", "Mina Okafor", "U Toronto · Accessible maps", { linkedin: "mina-okafor-demo", bluesky: "mina.bsky.social" }], ["demo-2", "Leo Brandt", "TU Delft · Haptics for VR", { linkedin: "leo-brandt-demo", github: "leobrandt" }], ["demo-3", "Sofia Reyes", "CMU · Civic tech", { linkedin: "sofia-reyes-demo", instagram: "sofia.makes" }]];
+  var FAKE = [["demo-1", "Mina Okafor", "University of Toronto · Accessible maps for wheelchair routing, co-designed with riders", { linkedin: "mina-okafor-demo", instagram: "mina.maps", github: "minaokafor", bluesky: "mina.bsky.social", email: "mina@example.org", website: "https://example.org/mina" }, "she/her"], ["demo-2", "Leo Brandt", "", { linkedin: "leo-brandt-demo" }, ""], ["demo-3", "Sofia Reyes", "CMU · Civic tech", { linkedin: "sofia-reyes-demo", instagram: "sofia.makes", phone: "+1 412 555 0127" }, "they/them"]];
   $("demoBtn").addEventListener("click", function () {
     if (!hasCard()) return;
     leaveRoom(); viewing = null; demo = true;
@@ -641,7 +641,7 @@
     members = {}; members[myId()] = mine(); setCode("4242"); $("lobbyCap").textContent = "Demo table"; show("viewLobby");
     setStatus("Demo: pretend people are joining.", "on"); renderLobby();
     var r = room;
-    FAKE.forEach(function (f, i) { setTimeout(function () { if (room !== r || r.started) return; members[f[0]] = { id: f[0], name: f[1], aff: f[2].split(" · ")[0], about: f[2].split(" · ")[1], lobby: true, links: {} }; announce(f[1] + " joined, " + f[2] + "."); renderLobby(); }, 700 * (i + 1)); });
+    FAKE.forEach(function (f, i) { setTimeout(function () { if (room !== r || r.started) return; members[f[0]] = { id: f[0], name: f[1], pro: f[4] || "", aff: f[2].split(" · ")[0], about: f[2].split(" · ")[1] || "", lobby: true, links: {} }; announce(f[1] + " joined" + (f[2] ? ", " + f[2] : "") + "."); renderLobby(); }, 700 * (i + 1)); });
   });
   function startDemo() {
     room.started = true; room.roster = Object.keys(members); room.startedAt = Date.now();

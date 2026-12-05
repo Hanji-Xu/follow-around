@@ -86,9 +86,9 @@ ul.people li span { color: var(--muted); font-family: var(--mono); font-size: 0.
 ul.people li.warn b { color: var(--ret); }
 ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 400; }
 /* the deck */
-.deck { position: relative; height: 21rem; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.deck { position: relative; min-height: 15rem; padding: 0 14px 18px 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .card { position: absolute; inset: 0 14px 18px 0; background: var(--surface); border: 1.5px solid var(--ink); border-radius: 22px 30px 18px 34px / 32px 18px 30px 20px; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.6rem; transition: transform 0.2s ease; overflow: auto; }
-.card.top { border-color: var(--ink); z-index: 3; }
+.card.top { position: relative; inset: auto; min-height: 13.8rem; overflow: visible; z-index: 3; }
 .card.under1 { transform: translate(7px, 9px) rotate(1.5deg); z-index: 2; }
 .card.under2 { transform: translate(14px, 18px) rotate(3deg); z-index: 1; }
 .card.under1 > *, .card.under2 > * { visibility: hidden; }
@@ -96,7 +96,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
 .card .af, .card .ab { font-family: var(--mono); font-size: 0.98rem; overflow-wrap: anywhere; }
 .card .pr { color: var(--muted); margin-top: -0.3rem; }
 .card .af { color: var(--ink); font-weight: 700; } .card .ab { color: var(--muted); }
-.card .lk { display: flex; flex-direction: column; gap: 0.45rem; margin-top: auto; }
+.card .lk { display: flex; flex-direction: column; gap: 0.45rem; margin-top: auto; padding-top: 0.8rem; }
 .card .lk a { justify-content: space-between; }
 .card .lk a::after { content: "↗"; }
 .card .lk a.did { background: transparent; color: var(--done); border-color: var(--done); }
