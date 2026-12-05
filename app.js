@@ -306,7 +306,8 @@
     try { if (r.peer) r.peer.destroy(); } catch (e) {}
     room = null; members = {}; demo = false; store.set("fr:active", null);
   }
-  window.addEventListener("pagehide", function (e) { if (room && !e.persisted) { try { if (room.lobby) room.lobby.destroy(); if (room.peer) room.peer.destroy(); } catch (x) {} } });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) keepNow(); }); // closing or switching away never loses a card
+  window.addEventListener("pagehide", function (e) { keepNow(); if (room && !e.persisted) { try { if (room.lobby) room.lobby.destroy(); if (room.peer) room.peer.destroy(); } catch (x) {} } });
   window.addEventListener("pageshow", function (e) { if (e.persisted && room && !room.closed && !demo) { room.failures = 0; if (!room.peer || room.peer.destroyed) startPeer(); } });
 
   // ---------- lobby ----------
@@ -339,7 +340,7 @@
     members[myId()] = mine();
     tellAll({ t: "start", at: at, by: String(d.by || "").slice(0, 64), roster: roster }); // pass it on so nobody misses it
     tellAll({ t: "card", card: mine() });
-    deckIdx = 0; openDeck(); announce("Started. " + (roster.length - 1) + (roster.length === 2 ? " card" : " cards") + " to see.");
+    deckIdx = 0; openDeck(); keepNow(); announce("Started. " + (roster.length - 1) + (roster.length === 2 ? " card" : " cards") + " to see.");
   }
 
   // ---------- group name: shared, anyone can edit, the newest edit wins ----------
@@ -436,14 +437,15 @@
   function keep() {
     var r = room; if (viewing || !r || !r.started || demo) return;
     clearTimeout(keepT);
-    keepT = setTimeout(function () {
-      if (r !== room) return;
+    keepT = setTimeout(keepNow, 400);
+  }
+  function keepNow() {
+      var r = room; clearTimeout(keepT); if (viewing || !r || !r.started || demo) return;
       var key = r.code + "-" + r.startedAt, old = rooms().filter(function (x) { return x.key === key; })[0], by = {};
       if (old) old.members.forEach(function (m) { by[m.id] = m; });
       list().forEach(function (m) { if (m.id !== myId() && !m.lobby) by[m.id] = { id: m.id, name: m.name, pro: m.pro, aff: m.aff, about: m.about, links: m.links }; });
       saveRec({ key: key, code: r.code, at: r.startedAt, group: r.group || { name: defaultGroup(r.code), at: 0, by: "" }, roster: r.roster, members: Object.keys(by).map(function (k) { return by[k]; }) });
       store.set("fr:active", { code: r.code, at: r.startedAt, roster: r.roster, group: r.group, t: Date.now() });
-    }, 400);
   }
   function renderRooms() {
     var ul = $("roomsList"); clear(ul);
@@ -530,10 +532,13 @@
     else download(stem(recs) + ".txt", "text/plain", t);
   }
   function exportMenu(box, get) {
-    [["Contacts (.vcf)", function () { exp("vcf", get()); }], [navigator.share ? "Share as text" : "Copy as text", function () { shareText(get()); }], ["Excel (.xlsx)", function () { exp("xlsx", get()); }], ["Sheets (.csv)", function () { exp("csv", get()); }]]
+    [["Contacts (.vcf)", function () { exp("vcf", get()); }], ["Excel (.xlsx)", function () { exp("xlsx", get()); }], ["Sheets (.csv)", function () { exp("csv", get()); }]]
       .forEach(function (o) { var b = el("button", { cls: "ghost block", type: "button", text: o[0] }); b.addEventListener("click", o[1]); box.appendChild(b); });
   }
+  if (navigator.share) $("textBtn").textContent = "Send all to Notes / text";
+  $("textBtn").addEventListener("click", function () { shareText(currentRecs()); });
   exportMenu($("expRow"), currentRecs); exportMenu($("expAllRow"), rooms);
+  (function () { var b = el("button", { cls: "ghost block", type: "button", text: navigator.share ? "Send all to Notes / text" : "Copy all as text" }); b.addEventListener("click", function () { shareText(rooms()); }); $("expAllRow").insertBefore(b, $("expAllRow").firstChild); })();
 
   // ---------- no signal at all: the card travels inside a QR code, one phone at a time ----------
   var QR_SRC = window.FR_QR || "vendor/qrcode-1.0.0.min.js";
