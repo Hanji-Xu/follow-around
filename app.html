@@ -122,9 +122,9 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
     <section class="view" id="viewCard" hidden aria-labelledby="cardTitle">
       <h1 id="cardTitle">your card</h1>
       <form id="cardForm" class="panel" novalidate>
-        <div class="field"><label for="f-name">Name</label><input id="f-name" type="text" autocomplete="name" maxlength="60" placeholder="Mike Wazowski" required></div>
-        <div class="field"><label for="f-aff">Affiliation</label><input id="f-aff" type="text" autocomplete="organization" maxlength="60" placeholder="Monsters University"></div>
-        <div class="field"><label for="f-about">Work or project</label><input id="f-about" type="text" maxlength="80" placeholder="Scream-to-laughter energy conversion"></div>
+        <div class="field"><label for="f-name">Name</label><input id="f-name" type="text" autocomplete="name" maxlength="60" required></div>
+        <div class="field"><label for="f-aff">Affiliation</label><input id="f-aff" type="text" autocomplete="organization" maxlength="60" placeholder="University / company"></div>
+        <div class="field"><label for="f-about">Work or project</label><input id="f-about" type="text" maxlength="80"></div>
         <div id="fLinks" class="stack"></div>
         <details id="moreNets"><summary>More</summary><div id="fMore" class="stack"></div></details>
         <p class="err" id="cardErr" role="alert"></p>
@@ -219,7 +219,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
     { k: "x", label: "X", verb: "Follow", main: true, ph: "@yourname", parse: handle(/(?:x|twitter)\.com\/([^\/?#\s]+)/i, /^[A-Za-z0-9_]{1,15}$/), url: function (v) { return "https://x.com/" + v; } },
     { k: "github", label: "GitHub", verb: "Follow", main: true, ph: "your-username", parse: handle(/github\.com\/([^\/?#\s]+)/i, /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/), url: function (v) { return "https://github.com/" + v; } },
     { k: "email", label: "Email", verb: "Email", main: true, ph: "you@school.edu", type: "email", parse: function (s) { s = String(s).trim(); return /^[^\s@<>"?&]{1,64}@[a-z0-9.-]+\.[a-z]{2,}$/i.test(s) && s.length < 120 ? s : ""; }, url: function (v) { return "mailto:" + v; } },
-    { k: "phone", label: "Phone", verb: "Call", main: true, ph: "+1 401 555 0123", type: "tel", parse: function (s) { var d = String(s).trim().replace(/[\s().\-]/g, ""); return /^\+?[0-9]{6,15}$/.test(d) ? d : ""; }, url: function (v) { return "tel:" + v; } },
+    { k: "phone", label: "Phone", verb: "Call", main: true, ph: "+1 412 555 0127", type: "tel", parse: function (s) { var d = String(s).trim().replace(/[\s().\-]/g, ""); return /^\+?[0-9]{6,15}$/.test(d) ? d : ""; }, url: function (v) { return "tel:" + v; } },
     { k: "bluesky", label: "Bluesky", verb: "Follow", ph: "you.bsky.social", parse: function (s) { var h = handle(/bsky\.app\/profile\/([^\/?#\s]+)/i, /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/)(s).toLowerCase(); return h.length <= 253 ? h : ""; }, url: function (v) { return "https://bsky.app/profile/" + v; } },
     { k: "mastodon", label: "Mastodon", verb: "Follow", ph: "@you@hci.social",
       parse: function (s) { s = String(s).trim(); var m = s.match(/^https?:\/\/([a-z0-9.-]+\.[a-z]{2,})\/@([A-Za-z0-9_]{1,30})\/?$/i); if (m) return m[2] + "@" + m[1].toLowerCase(); m = s.match(/^@?([A-Za-z0-9_]{1,30})@([a-z0-9.-]+\.[a-z]{2,})$/i); return m ? m[1] + "@" + m[2].toLowerCase() : ""; },
