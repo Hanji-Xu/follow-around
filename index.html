@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; style-src 'self'; img-src 'self' blob: data:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Follow Round</title>
+<meta name="description" content="Agree on four digits and your workshop table swaps cards, with context. No account, no app store.">
+<meta name="theme-color" content="#f6efe2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="app.css">
+<script src="vendor/peerjs-1.5.4.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <button class="ret back" id="retBtn" type="button" aria-label="Return: leave and get a fresh code" title="Return"><span aria-hidden="true">←</span></button>
+    <a class="brand" href="#" id="brand">follow<b>·</b>round</a>
+    <nav class="top" aria-label="Main">
+      <button class="link" id="navRooms" type="button">Rooms</button>
+      <button class="link" id="navCard" type="button">Card</button>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- 1. card first -->
+    <section class="view" id="viewCard" hidden aria-labelledby="cardTitle">
+      <h1 id="cardTitle">Your card</h1>
+      <form id="cardForm" class="panel" novalidate>
+        <div class="field"><label for="f-name">Name</label><input id="f-name" type="text" autocomplete="name" maxlength="60" required></div>
+        <div class="field"><label for="f-aff">Affiliation</label><input id="f-aff" type="text" autocomplete="organization" maxlength="60" placeholder="RISD"></div>
+        <div class="field"><label for="f-about">Work or project</label><input id="f-about" type="text" maxlength="80" placeholder="Soft robotics for rest"></div>
+        <div id="fLinks" class="stack"></div>
+        <details id="moreNets"><summary>More</summary><div id="fMore" class="stack"></div></details>
+        <p class="err" id="cardErr" role="alert"></p>
+        <button class="go block" type="submit">Save card</button>
+      </form>
+    </section>
+
+    <!-- 2. lobby: your code, or type someone else's -->
+    <section class="view" id="viewLobby" hidden aria-labelledby="lobbyTitle">
+      <div>
+        <p class="codecap" id="lobbyCap">Your room</p>
+        <div class="coderow"><h1 id="lobbyTitle" class="code"><span class="sr">Room code </span><span id="lobbyCode">····</span></h1><button class="cyc" id="newCodeBtn" type="button" aria-label="New code" title="New code"><span aria-hidden="true">↻</span></button></div>
+        <p class="status" id="lobbyStatus" role="status" aria-live="polite">Opening…</p>
+      </div>
+      <ul class="people" id="lobbyPeople" aria-label="People in this room"></ul>
+      <p class="sr" id="announce" aria-live="assertive"></p>
+      <button class="go block" id="startBtn" type="button" disabled>Start</button>
+      <div class="panel">
+        <label for="joinCode" id="joinLabel">Join a code</label>
+        <div class="cells" id="cells">
+          <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+          <input id="joinCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-labelledby="joinLabel">
+        </div>
+      </div>
+      <button class="link" id="demoBtn" type="button">Demo</button>
+    </section>
+
+    <!-- 3. the deck -->
+    <section class="view" id="viewDeck" hidden aria-labelledby="deckTitle">
+      <div class="field">
+        <label for="grpName" id="deckTitle" class="sr">Group name, shared, anyone here can change it</label>
+        <input id="grpName" class="grp" type="text" maxlength="80" enterkeyhint="done">
+        <p class="status" id="deckStatus" role="status" aria-live="polite"></p>
+      </div>
+      <div class="deck" id="deck" aria-roledescription="card deck" aria-label="People. Swipe or use the arrows."></div>
+      <div class="deckbar">
+        <button class="ghost" id="prevBtn" type="button" aria-label="Previous person">‹</button>
+        <span class="n" id="deckN"></span>
+        <button class="ghost" id="nextBtn" type="button" aria-label="Next person">›</button>
+      </div>
+      <div class="field" id="noteBox">
+        <label for="noteTa" id="noteLabel">Why I connected</label>
+        <textarea id="noteTa" maxlength="500" placeholder="…"></textarea>
+      </div>
+      <details class="panel"><summary>Group notes · private</summary>
+        <textarea id="grpNotes" maxlength="1000" aria-label="My notes on this group, private" placeholder="…"></textarea>
+      </details>
+      <div class="panel">
+        <h2 class="sr">Export</h2>
+        <div class="row">
+          <button class="ghost" id="xlsxBtn" type="button">.xlsx</button>
+          <button class="ghost" id="csvBtn" type="button">.csv</button>
+          <button class="ghost" id="vcfBtn" type="button">.vcf</button>
+        </div>
+              </div>
+    </section>
+
+    <!-- 4. rooms kept on this phone -->
+    <section class="view" id="viewRooms" hidden aria-labelledby="roomsTitle">
+      <h1 id="roomsTitle">Rooms</h1>
+      <ul class="people saved" id="roomsList"></ul>
+      <div class="row">
+        <button class="ghost" id="allXlsx" type="button">All · .xlsx</button>
+        <button class="ghost" id="allCsv" type="button">All · .csv</button>
+      </div>
+    </section>
+  </main>
+  <p class="small muted foot">Your card, rooms and notes are remembered by this browser, on this phone only. Clearing browsing data or a private tab erases them. <a id="srcLink" href="https://github.com/Hanji-Xu/follow-around" rel="noopener noreferrer">Source</a></p>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "Follow Round",
+  "short_name": "Follow Round",
+  "description": "Agree on four digits and your workshop table swaps cards, with context.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6efe2",
+  "theme_color": "#f6efe2",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

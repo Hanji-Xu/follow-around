@@ -1,0 +1,70 @@
+# Follow Round
+
+Agree on four digits, and your whole workshop table connects, with context.
+
+Built for the [CHI 2027 Digital Experience Competition](https://chidigitalexperience.org/). A static web app: no account, no app store, no server that stores anything.
+
+## The flow
+
+1. **Make your card once**, by hand: name, affiliation, work or project, then LinkedIn, Instagram, X, GitHub, email, phone, and under More: Bluesky, Mastodon, Threads, website.
+2. **Open the page and you already have a room.** A random four-digit code is shown big. Read it to your table. Everyone else types it into the four boxes under it.
+3. **Names pop in.** As each phone arrives you see their name and what they work on, announced to screen readers too. Links are not shared yet.
+4. **Anyone presses Start** once everyone expected is listed. The room then locks: nobody new can join, and a late or wrong arrival is told to press Return.
+5. **Swipe the deck.** Each person's card, one at a time, with Connect on LinkedIn (and Follow on the rest) one tap away. Write a private "why I connected" note on each card. Name the group together (default "CHI Group #1234"; anyone can rename it, newest edit wins) and keep private notes on the group.
+6. **Keep it.** The room is kept in your browser for good. Export to Excel (.xlsx), Google Sheets (.csv) or your contacts (.vcf, with your note inside).
+
+**Return** is red and always does the same thing: leave, and get a fresh code. In the lobby it is the red ↻ beside the code; everywhere else it is the red ← at the top left. Wrong room, someone pressed Start too early, anything odd: Return.
+
+## Look
+
+The interface borrows from the first decade of the web, when linking to someone was the whole point. Cream paper, Times for names, Courier for anything typed, and the two colours every early browser shipped with: the blue of an unvisited link for people you have not connected with yet, and the purple of a visited link once you have. Labels are short and symbols are standard (←, ↻, ↗, ‹ ›); every control still has a full spoken name for screen readers.
+
+## Why not just LinkedIn?
+
+A LinkedIn request carries no context, a personal note is paywalled, and the other person may never accept. Follow Round keeps the context (where you met, what they work on, why you connected) on your phone whether or not anyone accepts. Each Connect press stays the person's own: the networks have no public API for it and forbid bots, so the app never touches anyone's account.
+
+## How the connection works
+
+- Phones form a WebRTC mesh (PeerJS): each phone connects directly to every other phone over encrypted data channels (DTLS). Nobody hosts.
+- The code is only a meeting point. Whichever phone holds the name `followround-v5-<code>` hands newcomers the list of phones already there. If it leaves, another phone takes the name over within seconds.
+- Codes are drawn with `crypto.getRandomValues`. If a live room already holds the number, a new one is drawn (up to 8 tries).
+- **Resilience:** dropped connections rejoin by themselves (server reconnect with back-off, re-dialling anyone missing every 15 s, on returning to the tab, on the `online` event, and after a reload or the browser being killed, using the room's saved roster). A service worker keeps the app and your saved rooms usable offline.
+- The signalling server only introduces phones; it never sees cards. The default is the free public PeerJS cloud. For the conference, self-host (`npx peer --port 9000`), set `window.FR_PEER_OPTS`, and run `python3 build.py your.host` so the security policy allows it.
+
+## Security
+
+- **Strict Content Security Policy** (`index.html`): scripts only from this site (PeerJS is vendored, pinned 1.5.4); no third-party requests except signalling; no inline script, no inline style, no `eval`; connections only to the signalling server; `object-src`, `base-uri` and `form-action` off. No referrer is sent.
+- **Untrusted peers:** everything another phone sends is size-capped (8 KB per message), rate-limited (flood guard per link, and on the meeting point), type-checked, stripped of control and bidi characters, and rebuilt field by field. Links are rebuilt from fixed https templates per network; nothing is ever rendered as HTML.
+- **Locked rooms:** after Start, phones only exchange cards with ids on the room's roster. Before Start, only names and "what you work on" are shared.
+- **Exports:** CSV cells that could run as formulas are prefixed with `'`; the .xlsx writes every cell as plain text, so nothing can execute.
+- **No accounts, no analytics, no cookies.** Card, notes and rooms live in `localStorage` on your device only. Private browsing forgets them when the tab closes, so export there.
+
+## Accessibility
+
+- System fonts at 18 px, 48 px targets, high-contrast light and dark themes following the system, works at 320 px width and 200% zoom.
+- Joins and each card are announced through live regions; the code is read digit by digit. The deck works with buttons and arrow keys as well as swiping. Reduced motion is respected.
+
+## Lightweight
+
+About 13 KB of app code gzipped, plus PeerJS (~30 KB gzipped). No fonts, images or frameworks downloaded. Nothing runs in a loop except one check every 15 s while a room is open.
+
+## Files
+
+- `app.html`: the single-file source (also used for the preview).
+- `build.py`: builds `index.html`, `app.css` and `app.js` from it with the security policy.
+- `vendor/peerjs-1.5.4.min.js`, `sw.js`, `manifest.webmanifest`, `icon.png`, `icon.svg`.
+
+Deploy with GitHub Pages (Settings, Pages, Deploy from branch, `main`, root), then set `APP_URL` in `app.html` and rebuild.
+
+## Tested
+
+Simulated phones in headless Chromium on a local PeerJS server, under the full security policy, with no console errors: auto code; join by typing; names before Start, links not shared before Start; Start; late joiner locked out; two people pressing Start at once; shared group name; swipe; private notes; reload rejoins; going offline and back rejoins; holder of the code leaves and the rest stay connected; Excel, CSV and contacts exports (opened with openpyxl; formula text stays text). Not yet tested on real phones and networks.
+
+## Credits
+
+- [PeerJS](https://peerjs.com/) 1.5.4 (MIT) and its public signalling server.
+- Code written with help from Claude (Anthropic). Not affiliated with LinkedIn or any network it links to.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
