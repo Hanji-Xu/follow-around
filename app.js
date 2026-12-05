@@ -68,12 +68,13 @@
     clear($("fLinks")); clear($("fMore"));
     var anyMore = false;
     PLATFORMS.forEach(function (p) {
-      var id = "f-" + p.k, inp = el("input", { id: id, type: p.type || "text", placeholder: p.ph, autocomplete: p.k === "email" ? "email" : p.k === "phone" ? "tel" : "off", autocapitalize: "off", spellcheck: "false", maxlength: "200" });
+      var at = p.ph.charAt(0) === "@", id = "f-" + p.k, inp = el("input", { id: id, type: p.type || "text", placeholder: at ? p.ph.slice(1) : p.ph, autocomplete: p.k === "email" ? "email" : p.k === "phone" ? "tel" : "off", autocapitalize: "off", spellcheck: "false", maxlength: "200" });
       inp.value = (c.links || {})[p.k] || "";
       var err = el("p", { cls: "err", id: id + "-err" });
       inp.setAttribute("aria-describedby", id + "-err");
+      if (at) inp.addEventListener("input", function () { if (inp.value.charAt(0) === "@") inp.value = inp.value.slice(1); });
       inp.addEventListener("blur", function () { err.textContent = inp.value.trim() && !p.parse(inp.value) ? "That doesn't look like a " + p.label + (p.k === "phone" ? " number." : p.k === "email" ? " address." : " handle or link.") : ""; });
-      var f = el("div", { cls: "field" }, [el("label", { for: id, text: p.label }), inp, err]);
+      var f = el("div", { cls: "field" }, [el("label", { for: id, text: p.label }), at ? el("div", { cls: "at" }, [el("span", { text: "@", "aria-hidden": "true" }), inp]) : inp, err]);
       if (p.main) $("fLinks").appendChild(f); else { $("fMore").appendChild(f); if (inp.value) anyMore = true; }
     });
     $("moreNets").open = anyMore;
@@ -473,22 +474,24 @@
   function saveRec(rec) { var s = rooms().filter(function (x) { return x.key !== rec.key; }); s.unshift(rec); store.set("fr:saved", s.slice(0, 300)); }
   var keepT;
   function keep() {
-    var r = room; if (viewing || !r || !r.started || demo) return;
+    var r = room; if (viewing || !r || !r.started) return;
     clearTimeout(keepT);
     keepT = setTimeout(keepNow, 400);
   }
   function keepNow() {
-      var r = room; clearTimeout(keepT); if (viewing || !r || !r.started || demo) return;
+      var r = room; clearTimeout(keepT); if (viewing || !r || !r.started) return;
       var key = r.code + "-" + r.startedAt, old = rooms().filter(function (x) { return x.key === key; })[0], by = {};
       if (old) old.members.forEach(function (m) { by[m.id] = m; });
       list().forEach(function (m) { if (m.id !== myId() && !m.lobby) by[m.id] = { id: m.id, name: m.name, pro: m.pro, aff: m.aff, about: m.about, links: m.links }; });
-      saveRec({ key: key, code: r.code, at: r.startedAt, group: r.group || { name: defaultGroup(r.code), at: 0, by: "" }, roster: r.roster, members: Object.keys(by).map(function (k) { return by[k]; }) });
-      store.set("fr:active", { code: r.code, at: r.startedAt, roster: r.roster, group: r.group, t: Date.now() });
+      if (demo) store.set("fr:saved", rooms().filter(function (x) { return !x.demo || x.key === key; }));
+      saveRec({ key: key, demo: demo || undefined, code: r.code, at: r.startedAt, group: r.group || { name: defaultGroup(r.code), at: 0, by: "" }, roster: r.roster, members: Object.keys(by).map(function (k) { return by[k]; }) });
+      if (!demo) store.set("fr:active", { code: r.code, at: r.startedAt, roster: r.roster, group: r.group, t: Date.now() });
   }
   function renderRooms() {
     var ul = $("roomsList"); clear(ul);
     var s = rooms();
-    if (!s.length) ul.appendChild(el("li", {}, [el("span", { text: "No tables yet. They appear here after Start." })]));
+    if (!s.length) ul.appendChild(el("li", {}, [el("span", { cls: "wrapok", text: "No tables yet. They appear here after Start." })]));
+    $("expAllRow").parentNode.hidden = !s.length;
     s.forEach(function (x) {
       var b = el("button", { cls: "link", type: "button", text: (x.group ? x.group.name : "Table " + x.code) + " · " + x.members.length + " · " + new Date(x.at).toLocaleDateString() });
       b.addEventListener("click", function () { leaveRoom(); viewing = x; deckIdx = 0; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} openDeck(); });
@@ -585,13 +588,10 @@
     location.href = "mailto:" + to + "?subject=" + encodeURIComponent(stem(recs)) + "&body=" + encodeURIComponent(body);
   }
   function exportMenu(box, get) {
-    [["Email to myself", function () { emailSelf(get()); }], ["Contacts (.vcf)", function () { exp("vcf", get()); }], ["Excel (.xlsx)", function () { exp("xlsx", get()); }], ["Sheets (.csv)", function () { exp("csv", get()); }]]
+    [["Email to myself", function () { emailSelf(get()); }], [navigator.share ? "Notes / text" : "Copy as text", function () { shareText(get()); }], ["Contacts (.vcf)", function () { exp("vcf", get()); }], ["Excel (.xlsx)", function () { exp("xlsx", get()); }], ["Sheets (.csv)", function () { exp("csv", get()); }]]
       .forEach(function (o) { var b = el("button", { cls: "ghost block", type: "button", text: o[0] }); b.addEventListener("click", o[1]); box.appendChild(b); });
   }
-  if (navigator.share) $("textBtn").textContent = "Send all to Notes / text";
-  $("textBtn").addEventListener("click", function () { shareText(currentRecs()); });
   exportMenu($("expRow"), currentRecs); exportMenu($("expAllRow"), rooms);
-  (function () { var b = el("button", { cls: "ghost block", type: "button", text: navigator.share ? "Send all to Notes / text" : "Copy all as text" }); b.addEventListener("click", function () { shareText(rooms()); }); $("expAllRow").insertBefore(b, $("expAllRow").firstChild); })();
 
   // ---------- no signal at all: the card travels inside a QR code, one phone at a time ----------
   var QR_SRC = window.FR_QR || "vendor/qrcode-1.0.0.min.js";
@@ -646,7 +646,7 @@
   function startDemo() {
     room.started = true; room.roster = Object.keys(members); room.startedAt = Date.now();
     FAKE.forEach(function (f) { if (members[f[0]]) { members[f[0]].links = f[3]; members[f[0]].lobby = false; } });
-    members[myId()] = mine(); deckIdx = 0; openDeck();
+    members[myId()] = mine(); deckIdx = 0; openDeck(); keepNow();
   }
 
   // ---------- boot ----------

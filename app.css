@@ -59,6 +59,10 @@ textarea { min-height: 4.5rem; resize: vertical; }
 .err { color: var(--ret); font-size: 0.9rem; }
 details > summary { cursor: pointer; font-weight: 700; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; list-style: none; padding: 0.65rem 1.1rem; border: 1.5px solid var(--ink); border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px; }
 details > summary::-webkit-details-marker { display: none; }
+details[open] > summary { margin-bottom: 1.1rem; }
+.at { position: relative; }
+.at > span { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--accent); pointer-events: none; }
+.at > input { padding-left: 2rem !important; }
 details > summary::after { content: "+"; font-weight: 700; font-size: 1.3rem; line-height: 1; color: var(--accent); }
 details[open] > summary::after { content: "−"; }
 .status { font-size: 0.92rem; color: var(--muted); text-align: center; margin-top: 1rem; }
@@ -83,6 +87,7 @@ ul.people li { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.8re
 ul.people li { flex-wrap: wrap; }
 ul.people li b { overflow-wrap: anywhere; }
 ul.people li span { color: var(--muted); font-family: var(--mono); font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ul.people li span.wrapok { white-space: normal; }
 ul.people li.warn b { color: var(--ret); }
 ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 400; }
 /* the deck */

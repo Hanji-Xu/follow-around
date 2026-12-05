@@ -54,7 +54,7 @@
       
       <button class="go block" id="startBtn" type="button" disabled>Start</button>
       <div class="panel">
-        <label for="joinCode" id="joinLabel">Join a code</label>
+        <label for="joinCode" id="joinLabel">or, join a code</label>
         <div class="cells" id="cells">
           <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
           <input id="joinCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-labelledby="joinLabel">
@@ -67,8 +67,12 @@
     <section class="view" id="viewDeck" hidden aria-labelledby="deckH">
       <h1 class="sr" id="deckH">Table cards</h1>
       <div class="field">
-        <label for="grpName" id="deckTitle" class="sr">Group name, shared, anyone here can change it</label>
+        <label for="grpName" id="deckTitle">Group name · shared</label>
         <input id="grpName" class="grp" type="text" maxlength="80" enterkeyhint="done">
+      </div>
+      <div class="field">
+        <label for="grpNotes">Group notes · private</label>
+        <textarea id="grpNotes" maxlength="1000" placeholder="…"></textarea>
         <p class="status" id="deckStatus" role="status" aria-live="polite"></p>
       </div>
       <div class="deckbar">
@@ -81,10 +85,6 @@
         <label for="noteTa" id="noteLabel">Why I connected</label>
         <textarea id="noteTa" maxlength="500" placeholder="…"></textarea>
       </div>
-      <details class="panel"><summary>Group notes · private</summary>
-        <textarea id="grpNotes" maxlength="1000" aria-label="My notes on this group, private" placeholder="…"></textarea>
-      </details>
-      <button class="ghost block" id="textBtn" type="button">Copy all as text</button>
       <details class="panel"><summary>Export</summary><div class="stack" id="expRow"></div></details>
     </section>
 
