@@ -25,6 +25,27 @@ The interface borrows from the first decade of the web, when linking to someone 
 
 A LinkedIn request carries no context, a personal note is paywalled, and the other person may never accept. Connections made by passing phones around are lossy too: searches go unsaved, requests are forgotten, and whoever is shy or at the far end of the table gets left out. Here everyone joins the same way at the same moment. Follow Around keeps the context (where you met, what they work on, why you connected) on your phone whether or not anyone accepts. Each Connect press stays the person's own: the networks have no public API for it and forbid bots, so the app never touches anyone's account.
 
+## Pros and cons of putting an app in the middle
+
+**What this mediation gives**
+
+- Speed. Four digits, Start, phone away. People have obligations to rush to.
+- No initiative needed. Nobody does the awkward asking, and nobody is left out by the passing and scanning.
+- No lost connections. The cards stay in your own browser even if nobody ever approves a request.
+- Context. The group name and your note stay with each card, so there is no confusion about why you added someone.
+- Later is fine. The connecting can be done at the end of the day, not when something else is on your mind.
+- Someone with no social media can still share an email or phone number.
+
+**What it costs**
+
+- It is one more thing on a phone.
+- It does not press Connect for you. The networks don't allow that.
+- It shares with the whole table. You cannot skip one person.
+- A four-digit code is not a lock. Before Start, anyone who types it sees names.
+- It cannot make you follow up. It only removes the excuses.
+- Joining needs some internet. Without it, it falls back to QR codes, one by one.
+- Clearing your browser erases everything you didn't export.
+
 ## How the connection works
 
 - Phones form a WebRTC mesh (PeerJS): each phone connects directly to every other phone over encrypted data channels (DTLS). Nobody hosts.
