@@ -81,6 +81,7 @@ ul.people li { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.8re
 ul.people li { flex-wrap: wrap; }
 ul.people li b { overflow-wrap: anywhere; }
 ul.people li span { color: var(--muted); font-family: var(--mono); font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ul.people li.warn b { color: var(--ret); }
 ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 400; }
 /* the deck */
 .deck { position: relative; height: 21rem; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
@@ -211,7 +212,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
   "use strict";
   var APP_URL = "https://hanji-xu.github.io/follow-around/"; // set to the GitHub Pages address after deploying
   var PEER_OPTS = window.FR_PEER_OPTS || { debug: 0 };
-  var PREFIX = "followround-v5-", MAX_ROOM = 60, MAX_MSG = 8000;
+  var PREFIX = "followaround-v6-", MAX_ROOM = 60, MAX_MSG = 8000;
 
   var $ = function (id) { return document.getElementById(id); };
   var store = {
@@ -250,8 +251,22 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
   // ---------- my card ----------
   function myCard() { return store.get("fr:card", null); }
   function hasCard() { var c = myCard(); return !!(c && c.name && c.links && Object.keys(c.links).length); }
-  var MYID = null;
-  function myId() { if (MYID) return MYID; var v = store.get("fr:myid", ""); if (!/^[a-f0-9]{24}$/.test(v)) { v = rid() + rid(); store.set("fr:myid", v); } return (MYID = v); }
+  // Identity: each browser makes an ECDSA P-256 key pair once. Your id is a hash of the public key, so nobody
+  // can claim your id without your private key. The private key never leaves this browser.
+  var MYID = null, PRIV = null, PUB = "", ALG = { name: "ECDSA", namedCurve: "P-256" }, SIG = { name: "ECDSA", hash: "SHA-256" };
+  function myId() { return MYID; }
+  function bytesB64(buf) { var b = new Uint8Array(buf), x = ""; for (var i = 0; i < b.length; i++) x += String.fromCharCode(b[i]); return btoa(x); }
+  function b64Bytes(x) { var bin = atob(x), b = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b; }
+  function idOf(pub) { return crypto.subtle.digest("SHA-256", b64Bytes(pub)).then(function (h) { return Array.from(new Uint8Array(h).slice(0, 12), function (x) { return x.toString(16).padStart(2, "0"); }).join(""); }); }
+  function ensureIdentity() {
+    var S = window.crypto && crypto.subtle; if (!S) return Promise.reject(new Error("no crypto"));
+    var k = store.get("fr:key", null);
+    var p = k && k.d && k.p ? Promise.resolve(k) : S.generateKey(ALG, true, ["sign", "verify"]).then(function (kp) { return Promise.all([S.exportKey("jwk", kp.privateKey), S.exportKey("raw", kp.publicKey)]); }).then(function (x) { var n = { d: x[0], p: bytesB64(x[1]) }; store.set("fr:key", n); return n; });
+    return p.then(function (n) { PUB = n.p; return Promise.all([S.importKey("jwk", n.d, ALG, false, ["sign"]), idOf(n.p)]); }).then(function (x) { PRIV = x[0]; MYID = x[1]; });
+  }
+  function proofText(nonce, prover, verifier) { return new TextEncoder().encode("followaround-v6|" + nonce + "|" + prover + "|" + verifier); }
+  function signProof(nonce, prover, verifier) { return crypto.subtle.sign(SIG, PRIV, proofText(nonce, prover, verifier)).then(bytesB64); }
+  function checkProof(pub, sig, nonce, prover, verifier) { return crypto.subtle.importKey("raw", b64Bytes(pub), ALG, false, ["verify"]).then(function (k) { return crypto.subtle.verify(SIG, k, b64Bytes(sig), proofText(nonce, prover, verifier)); }); }
   var chips = Array.prototype.slice.call($("pros").querySelectorAll(".chip"));
   function setPro(v) { var hit = false; chips.forEach(function (b) { var on = b.textContent === v; b.setAttribute("aria-pressed", on ? "true" : "false"); if (on) hit = true; }); $("f-pro").value = hit ? "" : v; }
   function getPro() { var on = chips.filter(function (b) { return b.getAttribute("aria-pressed") === "true"; })[0]; return on ? on.textContent : strip($("f-pro").value, 30); }
@@ -337,6 +352,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
     setCode(code); $("lobbyCap").textContent = fresh ? "Your table" : "Table";
     if (room.started) { deckIdx = 0; openDeck(); } else { renderLobby(); show("viewLobby"); }
     if (!window.Peer) { setStatus("Offline: tables need a connection. Your saved tables still work.", "bad"); return; }
+    if (!PRIV) { setStatus("This browser can't make secure tables (needs https).", "bad"); return; }
     setStatus(fresh ? "Share this code" : room.started ? "Reconnecting…" : "Joining " + code + "…");
     startPeer();
   }
@@ -416,7 +432,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
     lp.on("connection", function (conn) {
       served++; if (served > 120 && Date.now() - t0 < 60000) { conn.close(); return; } // someone hammering the code
       conn.on("open", function () {
-        var list = [r.peer.id].concat(openPids()), full = list.length >= MAX_ROOM;
+        var list = [r.peer.id].concat(authPids()), full = list.length >= MAX_ROOM;
         send(conn, { t: "peers", peers: full ? [] : list, full: full, locked: !!r.started });
         setTimeout(function () { try { conn.close(); } catch (e) {} }, 3000);
       });
@@ -448,47 +464,67 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
   function openPids() { return room ? Object.keys(room.links).filter(function (k) { return room.links[k].open; }) : []; }
   function inRoster(id) { return !room.started || (room.roster && room.roster.indexOf(id) >= 0); }
 
+  // One link to one other phone. Nothing is sent or accepted on it until the other side has proved, by signing a
+  // fresh nonce bound to both connection ids, that it holds the private key behind the id it claims.
   function wire(conn, outbound) {
     var r = room; if (!r || r.closed) { try { conn.close(); } catch (e) {} return; }
-    var L = { conn: conn, open: false, card: null, n: 0, t0: Date.now(), out: outbound, full: false };
+    var L = { conn: conn, open: false, card: null, n: 0, t0: Date.now(), out: outbound, full: false, auth: false, pub: null, pid: null, nonce: rid() + rid(), q: Promise.resolve() };
     conn.on("open", function () {
       if (r !== room || r.closed || Object.keys(r.links).length >= MAX_ROOM) { conn.close(); return; }
       var prev = r.links[conn.peer];
       if (prev && prev !== L && prev.open) { // both dialled at once: keep the link started by the smaller id
         var keepOut = r.peer.id < conn.peer;
-        if (L.out === keepOut) { r.links[conn.peer] = L; L.open = true; L.card = prev.card; L.full = prev.full; prev.dup = true; try { prev.conn.close(); } catch (e) {} }
+        if (L.out === keepOut) { r.links[conn.peer] = L; L.open = true; prev.dup = true; try { prev.conn.close(); } catch (e) {} }
         else { L.dup = true; conn.close(); return; }
       } else { r.links[conn.peer] = L; L.open = true; }
-      // before Start everyone sees name and what they work on; after Start, links go only to people on the room's list
-      if (r.started) send(conn, { t: "hi", id: myId() }); else send(conn, { t: "card", card: mine() });
-      send(conn, { t: "peers", peers: openPids() });
-      if (!r.started) setStatus("Connected", "on");
+      send(conn, { t: "hello", pub: PUB, n: L.nonce });
+      setTimeout(function () { if (!L.auth && !L.dup) { try { conn.close(); } catch (e) {} } }, 10000); // no proof in 10 s: hang up
     });
-    conn.on("data", function (d) {
-      if (r !== room || r.closed || !d || typeof d !== "object" || Array.isArray(d)) return;
-      L.n++; if (L.n > 60 && Date.now() - L.t0 < 10000) { conn.close(); return; } // flood guard
-      try { if (JSON.stringify(d).length > MAX_MSG) return; } catch (e) { return; }
-      if (d.t === "hi" || d.t === "card") {
-        var id = d.t === "hi" ? String(d.id || "") : String((d.card && d.card.id) || "");
-        if (!/^[A-Za-z0-9-]{4,64}$/.test(id) || id === myId() || (L.card && L.card !== id)) return;
-        if (r.started && !inRoster(id)) { conn.close(); return; } // the room is closed to newcomers
-        L.card = id;
-        if (d.t === "card") {
-          var c = cleanCard(d.card); if (!c) return;
-          if (r.started) c.lobby = false;
-          var isNew = !members[id] || members[id].offline;
-          if (members[id] && !c.lobby && !Object.keys(c.links).length) c.links = members[id].links;
-          if (r.started && !Object.keys(c.links).length && members[id]) c.links = members[id].links;
-          members[id] = c;
-          if (isNew) announce(c.name + (r.started ? " is back." : " joined" + (sub(c) ? ", " + sub(c) : "") + "."));
-        }
-        if (r.started && !L.full) { L.full = true; send(conn, { t: "card", card: mine() }); if (r.group) send(conn, { t: "group", g: r.group }); }
+    function handle(d) {
+      if (r !== room || r.closed || !L.open || L.dup) return;
+      if (d.t === "hello") {
+        if (L.pub || typeof d.pub !== "string" || d.pub.length > 200 || !/^[a-f0-9]{24}$/.test(String(d.n))) return;
+        return idOf(d.pub).then(function (id) {
+          if (id === myId() || id !== conn.peer.slice(3, 27)) { conn.close(); return; }
+          L.pub = d.pub; L.pid = id;
+          return signProof(d.n, r.peer.id, conn.peer).then(function (sg) { send(conn, { t: "sig", s: sg }); });
+        });
+      }
+      if (d.t === "sig") {
+        if (!L.pub || L.auth || typeof d.s !== "string" || d.s.length > 200) return;
+        return checkProof(L.pub, d.s, L.nonce, conn.peer, r.peer.id).then(function (ok) {
+          if (!ok || r !== room || r.closed) { conn.close(); return; }
+          if (r.started && !inRoster(L.pid)) { conn.close(); return; } // the table is closed to newcomers
+          L.auth = true; L.card = L.pid; if (r.started) L.full = true;
+          // before Start: name, pronouns, affiliation, work. After Start: links too, only to ids on the table's list.
+          send(conn, { t: "card", card: mine() });
+          if (r.started && r.group) send(conn, { t: "group", g: r.group });
+          send(conn, { t: "peers", peers: authPids() });
+          if (!r.started) { setStatus("Connected", "on"); setTimeout(function () { if (r === room && !r.started) renderLobby(); }, 1500); }
+        });
+      }
+      if (!L.auth) return; // everything below needs a proven identity
+      if (d.t === "card") {
+        var c = cleanCard(d.card); if (!c || c.id !== L.pid) return;
+        if (r.started && !inRoster(c.id)) { conn.close(); return; }
+        if (r.started) c.lobby = false;
+        var old = members[c.id], isNew = !old || old.offline;
+        if (old && !Object.keys(c.links).length && (r.started || !c.lobby)) c.links = old.links;
+        members[c.id] = c;
+        if (isNew) announce(c.name + (r.started ? " is back." : " joined" + (sub(c) ? ", " + sub(c) : "") + "."));
         refresh();
-      } else if (d.t === "start" && L.card) onStart(d);
-      else if (d.t === "group" && L.card && r.started) onGroup(d.g, true);
+      } else if (d.t === "start" && members[L.pid]) onStart(d); // only someone visible at the table can start it
+      else if (d.t === "group" && r.started && inRoster(L.pid)) onGroup(d.g);
       else if (d.t === "peers") dial(d.peers);
+    }
+    conn.on("data", function (d) {
+      if (!d || typeof d !== "object" || Array.isArray(d)) return;
+      L.n++; if (L.n > 60 && Date.now() - L.t0 < 10000) { conn.close(); return; } // flood guard
+      try { if (JSON.stringify(d).length > MAX_MSG) { conn.close(); return; } } catch (e) { return; }
+      L.q = L.q.then(function () { return handle(d); }).catch(function () { try { conn.close(); } catch (e) {} }); // one at a time, in order
     });
     conn.on("close", function () {
+      L.open = false;
       if (L.dup) return;
       if (r.links[conn.peer] === L) delete r.links[conn.peer];
       if (r !== room || r.closed) return;
@@ -501,10 +537,11 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
     });
     conn.on("error", function () {});
   }
+  function authPids() { return room ? Object.keys(room.links).filter(function (k) { return room.links[k].open && room.links[k].auth; }) : []; }
   function send(conn, msg) { try { conn.send(msg); } catch (e) {} }
-  function tellAll(msg) { if (!room || demo) return; Object.keys(room.links).forEach(function (k) { if (room.links[k].open) send(room.links[k].conn, msg); }); }
+  function tellAll(msg) { if (!room || demo) return; Object.keys(room.links).forEach(function (k) { var L = room.links[k]; if (L.open && L.auth && (!room.started || inRoster(L.card))) send(L.conn, msg); }); }
   function refresh() { if (!room) return; if (room.started) { renderDeck(); if (!demo) setStatus(connectedText(), missing().length ? "" : "on"); keep(); } else renderLobby(); }
-  function connectedText() { var m = missing().length; return m ? "Reconnecting to " + m + (m === 1 ? " person…" : " people…") : "Everyone connected"; }
+  function connectedText() { var m = missing().length; return (m ? "Reconnecting to " + m + (m === 1 ? " person…" : " people…") : "Everyone connected") + " · saved on this phone"; }
   function announce(t) { toast(t); }
 
   function leaveRoom() {
@@ -525,6 +562,8 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
     var ul = $("lobbyPeople"); clear(ul);
     var all = list();
     all.forEach(function (m) { ul.appendChild(el("li", { cls: m.id === myId() ? "me" : "" }, [el("b", { text: m.name + (m.id === myId() ? " (you)" : "") }), sub(m) ? el("span", { text: sub(m) }) : null])); });
+    var ghosts = room && room.links ? Object.keys(room.links).filter(function (k) { var L = room.links[k]; return L.open && L.auth && !members[L.card]; }).length : 0;
+    if (ghosts) ul.appendChild(el("li", { cls: "warn" }, [el("b", { text: "⚠ " + ghosts + " unnamed device" + (ghosts > 1 ? "s" : "") }), el("span", { text: "sees names here, not links" })]));
     $("startBtn").disabled = all.length < 2 || !!(room && room.locked);
     $("startBtn").textContent = all.length < 2 ? "Start" : "Start · " + all.length;
   }
@@ -532,7 +571,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
     if (!room || room.started || room.closed) return;
     if (demo) return startDemo();
     var s = { t: "start", at: Date.now(), by: myId(), roster: Object.keys(members) };
-    onStart(s); tellAll(s);
+    onStart(s);
   });
   function onStart(d) {
     var r = room; if (!r || r.closed || !Array.isArray(d.roster)) return;
@@ -547,7 +586,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
     Object.keys(members).forEach(function (id) { if (roster.indexOf(id) < 0) delete members[id]; else members[id].lobby = false; });
     Object.keys(r.links).forEach(function (k) { var L = r.links[k]; if (L.card && roster.indexOf(L.card) < 0) { try { L.conn.close(); } catch (e) {} } else L.full = true; });
     members[myId()] = mine();
-    tellAll({ t: "start", at: at, by: String(d.by || "").slice(0, 64), roster: roster }); // pass it on so nobody misses it
+    tellAll({ t: "start", at: at, by: String(d.by || "").slice(0, 64), roster: roster }); // to people on the list only; passed on so nobody misses it
     tellAll({ t: "card", card: mine() });
     deckIdx = 0; openDeck(); keepNow(); announce("Started. " + (roster.length - 1) + (roster.length === 2 ? " card" : " cards") + " to see.");
   }
@@ -822,6 +861,6 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
     }
     enterLobby(c);
   }
-  boot();
+  ensureIdentity().catch(function () { MYID = store.get("fr:myid", "") || rid() + rid(); store.set("fr:myid", MYID); }).then(boot);
 })();
 </script>
