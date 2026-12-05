@@ -1,6 +1,8 @@
 # Follow Around
 
-Agree on four digits, and your whole workshop table connects, with context.
+Swap contacts with a whole table: n(n−1)/2 exchanges become n joins.
+
+Ten people who all want to stay in touch are 45 pairs. Here they are ten joins: everyone types the same four digits, someone presses Start, and the whole group holds each other's cards. For workshop tables, lunch groups, outings, or a circle that formed by the coffee.
 
 Built for the [CHI 2027 Digital Experience Competition](https://chidigitalexperience.org/). A static web app: no account, no app store, no server that stores anything.
 

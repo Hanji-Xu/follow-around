@@ -1,7 +1,7 @@
 {
   "name": "Follow Around",
   "short_name": "Follow Around",
-  "description": "Agree on four digits and your workshop table swaps cards, with context.",
+  "description": "Swap contacts with a whole table: n(n-1)/2 exchanges become n joins.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
