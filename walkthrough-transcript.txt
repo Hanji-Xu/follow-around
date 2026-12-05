@@ -1,0 +1,35 @@
+Follow Around is an app that allows swapping contacts with a big group of people in n exchanges, rather than n times n minus 1, divided by 2, exchanges.
+
+So you can fill in your information once, with all the different ways that people can contact you and connect with you.
+
+So once we all want to exchange contact with each other,
+
+we open this page up to the home page and see different codes. So we decide to put in the same code. So we are all sitting down at this digital table,
+
+and then press Start for this table to be locked in.
+
+And now you can swipe through everybody's cards, and the cards have links to different social media platforms, as well as plain text.
+
+Originally, in your card, you have already decided what you would like to share with each other. So you share as much or as little as you want.
+
+And you can write notes on everybody, as well as the entire group: why you met and why you're interested in their work. So later in the day you can go back and check and follow up with them.
+
+And now you can put your phones away.
+
+And just like that, the whole interchange took around a minute to complete, while everybody at the table is included.
+
+Follow Around gives the entire connection experience a great increase in terms of speed, because there are fewer edges.
+
+There won't be awkward experiences where you are left out because you have to leave early or you feel shy.
+
+All the information is filled in exactly once, so you don't have to keep correcting how your name is spelled every time someone wants to add you.
+
+It works with a screen reader and a keyboard.
+
+So this app actually can't press Connect for you, because there's no API connection. And it also doesn't remove the responsibility for you to follow up later. It just removes some friction.
+
+Because of how inclusive it is, you can't actually exclude someone from the table. All of the information that you choose to share will be shared with the entire table.
+
+And if anybody near you overheard the code, they might sneak in to join. But since everybody at the table has the right to click the Start button, that can be avoided.
+
+And you can export all this data in Excel form, or send it to yourself via email. But if you accidentally cleared your browser's data, then you won't get the groups back.
