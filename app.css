@@ -82,6 +82,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
 .card.under1 > *, .card.under2 > * { visibility: hidden; }
 .card .nm { font: 700 1.6rem/1.1 var(--serif); overflow-wrap: anywhere; }
 .card .af, .card .ab { font-family: var(--mono); font-size: 0.98rem; overflow-wrap: anywhere; }
+.card .pr { color: var(--muted); margin-top: -0.3rem; }
 .card .af { color: var(--ink); font-weight: 700; } .card .ab { color: var(--muted); }
 .card .lk { display: flex; flex-direction: column; gap: 0.45rem; margin-top: auto; }
 .card .lk a { justify-content: space-between; }

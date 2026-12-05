@@ -86,6 +86,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
 .card.under1 > *, .card.under2 > * { visibility: hidden; }
 .card .nm { font: 700 1.6rem/1.1 var(--serif); overflow-wrap: anywhere; }
 .card .af, .card .ab { font-family: var(--mono); font-size: 0.98rem; overflow-wrap: anywhere; }
+.card .pr { color: var(--muted); margin-top: -0.3rem; }
 .card .af { color: var(--ink); font-weight: 700; } .card .ab { color: var(--muted); }
 .card .lk { display: flex; flex-direction: column; gap: 0.45rem; margin-top: auto; }
 .card .lk a { justify-content: space-between; }
@@ -123,6 +124,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
       <h1 id="cardTitle">your card</h1>
       <form id="cardForm" class="panel" novalidate>
         <div class="field"><label for="f-name">Name</label><input id="f-name" type="text" autocomplete="name" maxlength="60" required></div>
+        <div class="field"><label for="f-pro">Pronouns</label><input id="f-pro" type="text" maxlength="30" autocapitalize="off" placeholder="she/her · he/him · they/them"></div>
         <div class="field"><label for="f-aff">Affiliation</label><input id="f-aff" type="text" autocomplete="organization" maxlength="60" placeholder="University / company"></div>
         <div class="field"><label for="f-about">Work or project</label><input id="f-about" type="text" maxlength="80"></div>
         <div id="fLinks" class="stack"></div>
@@ -205,7 +207,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
   function toast(m) { var t = $("toast"), a = $("announce"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 5000); a.textContent = ""; setTimeout(function () { a.textContent = m; }, 50); } // shown for sighted users, spoken once through the live region
   function el(tag, props, kids) { var e = document.createElement(tag); if (props) Object.keys(props).forEach(function (k) { if (k === "text") e.textContent = props[k]; else if (k === "cls") e.className = props[k]; else e.setAttribute(k, props[k]); }); (kids || []).forEach(function (c) { if (c) e.appendChild(c); }); return e; }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
-  function sub(m) { return [m.aff, m.about].filter(Boolean).join(" · "); }
+  function sub(m) { return [m.pro, m.aff, m.about].filter(Boolean).join(" · "); }
   function rid() { var a = new Uint8Array(6); crypto.getRandomValues(a); return Array.from(a, function (b) { return b.toString(16).padStart(2, "0"); }).join(""); }
   function strip(s, n) { return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f​-‏‪-‮⁦-⁩]/g, "").trim().slice(0, n); }
 
@@ -237,7 +239,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
   function myId() { if (MYID) return MYID; var v = store.get("fr:myid", ""); if (!/^[a-f0-9]{24}$/.test(v)) { v = rid() + rid(); store.set("fr:myid", v); } return (MYID = v); }
   function buildCardForm() {
     var c = myCard() || { name: "", about: "", links: {} };
-    $("f-name").value = c.name || ""; $("f-aff").value = c.aff || ""; $("f-about").value = c.about || c.note || "";
+    $("f-name").value = c.name || ""; $("f-pro").value = c.pro || ""; $("f-aff").value = c.aff || ""; $("f-about").value = c.about || c.note || "";
     clear($("fLinks")); clear($("fMore"));
     var anyMore = false;
     PLATFORMS.forEach(function (p) {
@@ -259,7 +261,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
     if (bad) { $("cardErr").textContent = "Check your " + bad.label + "."; if (!bad.main) $("moreNets").open = true; $("f-" + bad.k).focus(); return; }
     if (!Object.keys(links).length) { $("cardErr").textContent = "Add at least one way to reach you: LinkedIn, a network, email or phone."; return; }
     $("cardErr").textContent = "";
-    store.set("fr:card", { name: name, aff: strip($("f-aff").value, 60), about: strip($("f-about").value, 80), links: links });
+    store.set("fr:card", { name: name, pro: strip($("f-pro").value, 30), aff: strip($("f-aff").value, 60), about: strip($("f-about").value, 80), links: links });
     toast("Card saved.");
     if (room && !room.closed && !room.started && !demo) { members[myId()] = mine(); tellAll({ t: "card", card: mine() }); renderLobby(); show("viewLobby"); }
     else if (room && !room.closed && room.started) { members[myId()] = mine(); tellAll({ t: "card", card: mine() }); openDeck(); }
@@ -291,7 +293,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
   // newcomers the list of phones already there, and they all connect directly. If it leaves, another takes over.
   var room = null, members = {}, demo = false;
   function mine() {
-    var c = myCard() || { name: "?", links: {} }, out = { id: myId(), name: c.name, aff: c.aff || "", about: c.about || "", lobby: true, links: {} };
+    var c = myCard() || { name: "?", links: {} }, out = { id: myId(), name: c.name, pro: c.pro || "", aff: c.aff || "", about: c.about || "", lobby: true, links: {} };
     if (room && room.started) { out.lobby = false; out.links = c.links || {}; }
     return out;
   }
@@ -299,7 +301,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
   function cleanCard(x) {
     if (!x || typeof x !== "object" || typeof x.id !== "string" || !/^[A-Za-z0-9-]{4,64}$/.test(x.id)) return null;
     var name = strip(x.name, 60); if (!name) return null;
-    var out = { id: x.id, name: name, aff: strip(x.aff, 60), about: strip(x.about, 80), lobby: !!x.lobby, links: {} };
+    var out = { id: x.id, name: name, pro: strip(x.pro, 30), aff: strip(x.aff, 60), about: strip(x.about, 80), lobby: !!x.lobby, links: {} };
     if (x.links && typeof x.links === "object") PLATFORMS.forEach(function (p) { var v = x.links[p.k]; if (typeof v === "string" && v.length < 300) { var c = p.parse(v); if (c) out.links[p.k] = c; } });
     return out;
   }
@@ -593,7 +595,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
       links.appendChild(a);
     });
     var art = { cls: cls, "aria-label": m.name }; if (cls !== "card top") art["aria-hidden"] = "true";
-    return el("article", art, [el("p", { cls: "nm", text: m.name }), m.aff ? el("p", { cls: "af", text: m.aff }) : null, m.about ? el("p", { cls: "ab", text: m.about }) : null, m.offline && !viewing ? el("p", { cls: "small muted", text: "Reconnecting…" }) : null, links]);
+    return el("article", art, [el("p", { cls: "nm", text: m.name }), m.pro ? el("p", { cls: "pr", text: m.pro }) : null, m.aff ? el("p", { cls: "af", text: m.aff }) : null, m.about ? el("p", { cls: "ab", text: m.about }) : null, m.offline && !viewing ? el("p", { cls: "small muted", text: "Reconnecting…" }) : null, links]);
   }
   function go(dir) { var ppl = deckPeople(), k = Math.max(0, Math.min(ppl.length - 1, deckIdx + dir)); if (k === deckIdx) return; deckIdx = k; renderDeck(); var cur = ppl[deckIdx]; $("announce").textContent = cur ? cur.name + (cur.about ? ", " + cur.about : "") + ". " + (deckIdx + 1) + " of " + ppl.length : "End of the deck."; }
   $("prevBtn").addEventListener("click", function () { go(-1); });
@@ -627,7 +629,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
       if (r !== room) return;
       var key = r.code + "-" + r.startedAt, old = rooms().filter(function (x) { return x.key === key; })[0], by = {};
       if (old) old.members.forEach(function (m) { by[m.id] = m; });
-      list().forEach(function (m) { if (m.id !== myId() && !m.lobby) by[m.id] = { id: m.id, name: m.name, aff: m.aff, about: m.about, links: m.links }; });
+      list().forEach(function (m) { if (m.id !== myId() && !m.lobby) by[m.id] = { id: m.id, name: m.name, pro: m.pro, aff: m.aff, about: m.about, links: m.links }; });
       saveRec({ key: key, code: r.code, at: r.startedAt, group: r.group || { name: defaultGroup(r.code), at: 0, by: "" }, roster: r.roster, members: Object.keys(by).map(function (k) { return by[k]; }) });
       store.set("fr:active", { code: r.code, at: r.startedAt, roster: r.roster, group: r.group, t: Date.now() });
     }, 400);
@@ -644,11 +646,11 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
   }
 
   // ---------- export: Excel (.xlsx), CSV for Google Sheets, contacts (.vcf) ----------
-  var COLS = [["name", "Name"], ["aff", "Affiliation"], ["about", "Work or project"], ["note", "Why I connected"], ["group", "Group"], ["date", "Date"]].concat(PLATFORMS.map(function (p) { return [p.k, p.label]; })).concat([["did", "Connect pressed"]]);
+  var COLS = [["name", "Name"], ["pro", "Pronouns"], ["aff", "Affiliation"], ["about", "Work or project"], ["note", "Why I connected"], ["group", "Group"], ["date", "Date"]].concat(PLATFORMS.map(function (p) { return [p.k, p.label]; })).concat([["did", "Connect pressed"]]);
   function rowsOf(recs) {
     var notes = store.get("fr:notes", {}), out = [];
     recs.forEach(function (r) { r.members.forEach(function (m) {
-      var row = { name: m.name, aff: m.aff || "", about: m.about || "", note: (notes[m.id] || {}).t || "", group: r.group ? r.group.name : "Room " + r.code, date: new Date(r.at || Date.now()).toISOString().slice(0, 10), did: m.links.linkedin && isDone("linkedin", m.links.linkedin) ? "yes" : "" };
+      var row = { name: m.name, pro: m.pro || "", aff: m.aff || "", about: m.about || "", note: (notes[m.id] || {}).t || "", group: r.group ? r.group.name : "Room " + r.code, date: new Date(r.at || Date.now()).toISOString().slice(0, 10), did: m.links.linkedin && isDone("linkedin", m.links.linkedin) ? "yes" : "" };
       PLATFORMS.forEach(function (p) { var v = m.links[p.k]; row[p.k] = v ? (p.k === "email" || p.k === "phone" ? v : p.url(v) || "") : ""; });
       out.push(row);
     }); });
@@ -694,7 +696,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
   function vcard(r) {
     var L = ["BEGIN:VCARD", "VERSION:3.0", "FN:" + vEsc(r.name)];
     if (r.aff) L.push("ORG:" + vEsc(r.aff));
-    L.push("NOTE:" + [r.about, "Met at " + r.group + ", " + r.date, r.note ? "Why I connected: " + r.note : ""].filter(Boolean).map(vEsc).join("\\n"));
+    L.push("NOTE:" + [r.pro ? "Pronouns: " + r.pro : "", r.about, "Met at " + r.group + ", " + r.date, r.note ? "Why I connected: " + r.note : ""].filter(Boolean).map(vEsc).join("\\n"));
     if (r.phone) L.push("TEL;TYPE=CELL:" + r.phone);
     if (r.email) L.push("EMAIL:" + vEsc(r.email));
     PLATFORMS.forEach(function (p) { if (r[p.k] && p.k !== "phone" && p.k !== "email") L.push("URL;TYPE=" + p.label.toUpperCase() + ":" + r[p.k]); });
@@ -709,7 +711,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
     return true;
   }
   // One Export menu. Contacts first: on a phone a .vcf opens straight into the address book. Text goes through the share sheet.
-  function asText(recs) { return rowsOf(recs).map(function (r) { return [r.name, [r.aff, r.about].filter(Boolean).join(" · "), r.group + ", " + r.date, r.note ? "Note: " + r.note : ""].concat(PLATFORMS.map(function (p) { return r[p.k]; })).filter(Boolean).join("\n"); }).join("\n\n"); }
+  function asText(recs) { return rowsOf(recs).map(function (r) { return [r.name + (r.pro ? " (" + r.pro + ")" : ""), [r.aff, r.about].filter(Boolean).join(" · "), r.group + ", " + r.date, r.note ? "Note: " + r.note : ""].concat(PLATFORMS.map(function (p) { return r[p.k]; })).filter(Boolean).join("\n"); }).join("\n\n"); }
   function shareText(recs) {
     var t = asText(recs); if (!t) { toast("Nobody to export yet."); return; }
     if (navigator.share) navigator.share({ title: stem(recs), text: t }).catch(function () {});
