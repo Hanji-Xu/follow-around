@@ -31,6 +31,7 @@ A LinkedIn request carries no context, a personal note is paywalled, and the oth
 - The code is only a meeting point. Whichever phone holds the name `followround-v5-<code>` hands newcomers the list of phones already there. If it leaves, another phone takes the name over within seconds.
 - Codes are drawn with `crypto.getRandomValues`. If a live room already holds the number, a new one is drawn (up to 8 tries).
 - **Resilience:** dropped connections rejoin by themselves (server reconnect with back-off, re-dialling anyone missing every 15 s, on returning to the tab, on the `online` event, and after a reload or the browser being killed, using the room's saved roster). A service worker keeps the app and your saved rooms usable offline.
+- **No signal at all:** "No signal? QR" shows your card as a QR code (qrcodejs, loaded only on tap, cached for offline). Another phone's camera scans it and the card lands in a "QR swaps" table. One phone at a time, but it needs no internet if the app was opened once before.
 - The signalling server only introduces phones; it never sees cards. The default is the free public PeerJS cloud. For the conference, self-host (`npx peer --port 9000`), set `window.FR_PEER_OPTS`, and run `python3 build.py your.host` so the security policy allows it.
 
 ## Security
@@ -66,7 +67,7 @@ Simulated phones in headless Chromium on a local PeerJS server, under the full s
 
 ## Credits
 
-- [PeerJS](https://peerjs.com/) 1.5.4 (MIT) and its public signalling server.
+- [PeerJS](https://peerjs.com/) 1.5.4 (MIT) and its public signalling server. [qrcodejs](https://github.com/davidshimjs/qrcodejs) 1.0.0 (MIT).
 - Code written with help from Claude (Anthropic). Not affiliated with LinkedIn or any network it links to.
 
 ## Licence

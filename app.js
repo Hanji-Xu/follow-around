@@ -81,7 +81,7 @@
   });
 
   // ---------- views ----------
-  var VIEWS = ["viewCard", "viewLobby", "viewDeck", "viewRooms"];
+  var VIEWS = ["viewCard", "viewLobby", "viewDeck", "viewRooms", "viewQr"];
   function show(id) { VIEWS.forEach(function (v) { $(v).hidden = v !== id; }); $("retBtn").hidden = id === "viewLobby" || (id === "viewCard" && !hasCard()); window.scrollTo(0, 0); if (id !== "viewLobby") { var h = $(id).querySelector("h1, label"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } } }
   var pendingCode = null;
   function setCode(c) { var n = $("lobbyCode"); clear(n); String(c).split("").forEach(function (ch) { n.appendChild(el("span", { cls: "d", text: ch })); }); n.setAttribute("data-code", c); }
@@ -535,6 +535,32 @@
   }
   exportMenu($("expRow"), currentRecs); exportMenu($("expAllRow"), rooms);
 
+  // ---------- no signal at all: the card travels inside a QR code, one phone at a time ----------
+  var QR_SRC = window.FR_QR || "vendor/qrcode-1.0.0.min.js";
+  function b64u(str) { var bytes = new TextEncoder().encode(str), bin = ""; bytes.forEach(function (b) { bin += String.fromCharCode(b); }); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function unb64u(x) { x = x.replace(/-/g, "+").replace(/_/g, "/"); while (x.length % 4) x += "="; var bin = atob(x), b = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder().decode(b); }
+  function loadScript(src) { return new Promise(function (ok, no) { var e = document.createElement("script"); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); }); }
+  $("qrBtn").addEventListener("click", function () {
+    var c = myCard(); if (!c) return;
+    var url = (APP_URL || location.origin + location.pathname) + "#k" + b64u(JSON.stringify({ id: myId(), name: c.name, pro: c.pro || "", aff: c.aff || "", about: c.about || "", links: c.links })), q = $("qrCard");
+    clear(q); $("qrNote").textContent = ""; show("viewQr");
+    (window.QRCode ? Promise.resolve() : loadScript(QR_SRC)).then(function () {
+      try { new QRCode(q, { text: url, width: 640, height: 640, correctLevel: QRCode.CorrectLevel.L }); q.removeAttribute("title"); $("qrNote").textContent = "Works offline. Their camera opens your card."; }
+      catch (e) { $("qrNote").textContent = "Card too long for one code. Shorten it."; }
+    }, function () { $("qrNote").textContent = "QR needs one online visit first."; });
+  });
+  function receiveQr(code) {
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    var c; try { if (code.length > 4000) throw 0; c = cleanCard(JSON.parse(unb64u(code))); } catch (e) { c = null; }
+    if (!c) { toast("Not a Follow Around card."); return false; }
+    if (c.id === myId()) { toast("That's your own card."); return false; }
+    c.lobby = false;
+    var rec = rooms().filter(function (x) { return x.key === "qr"; })[0] || { key: "qr", code: "QR", at: Date.now(), group: { name: "QR swaps", at: 0, by: "" }, roster: [], members: [] };
+    rec.members = rec.members.filter(function (m) { return m.id !== c.id; }); rec.members.unshift({ id: c.id, name: c.name, pro: c.pro, aff: c.aff, about: c.about, links: c.links });
+    saveRec(rec); leaveRoom(); viewing = rec; deckIdx = 0; openDeck(); toast("Added " + c.name + ".");
+    return true;
+  }
+
   // ---------- Return: the one way out of anything ----------
   function doReturn() { viewing = null; leaveRoom(); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} enterLobby(null); }
   function backToRoom() { if (room && !room.closed) { if (room.started) openDeck(); else show("viewLobby"); return true; } if (viewing) { openDeck(); return true; } return false; }
@@ -567,9 +593,11 @@
 
   // ---------- boot ----------
   if (window.FR_SRC) $("srcLink").href = window.FR_SRC;
+  function qrFromHash() { var m = location.hash.match(/^#k([A-Za-z0-9_-]{10,})$/); return m ? m[1] : null; }
   function codeFromHash() { var m = location.hash.match(/^#r(\d{4})$/); return m ? m[1] : null; }
-  window.addEventListener("hashchange", function () { var c = codeFromHash(); if (c && hasCard() && (!room || room.closed || room.code !== c)) enterLobby(c); });
+  window.addEventListener("hashchange", function () { var k = qrFromHash(); if (k) { receiveQr(k); return; } var c = codeFromHash(); if (c && hasCard() && (!room || room.closed || room.code !== c)) enterLobby(c); });
   function boot() {
+    var k = qrFromHash(); if (k && receiveQr(k)) return;
     var c = codeFromHash(), act = store.get("fr:active", null);
     if (!hasCard()) { pendingCode = c; buildCardForm(); show("viewCard"); return; }
     // back in a room that had started (reload, the phone slept, the browser was killed): rejoin it quietly

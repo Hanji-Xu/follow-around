@@ -60,7 +60,7 @@
           <input id="joinCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-labelledby="joinLabel">
         </div>
       </div>
-      <button class="link" id="demoBtn" type="button">Demo</button>
+      <div class="row"><button class="link" id="qrBtn" type="button">No signal? QR</button><button class="link" id="demoBtn" type="button">Demo</button></div>
     </section>
 
     <!-- 3. the deck -->
@@ -85,6 +85,13 @@
         <textarea id="grpNotes" maxlength="1000" aria-label="My notes on this group, private" placeholder="…"></textarea>
       </details>
       <details class="panel"><summary>Export</summary><div class="stack" id="expRow"></div></details>
+    </section>
+
+    <!-- offline fallback: my card as a QR code, scanned one phone at a time -->
+    <section class="view" id="viewQr" hidden aria-labelledby="qrTitle">
+      <h1 id="qrTitle">scan my card</h1>
+      <div id="qrCard" class="qr" role="img" aria-label="QR code of your card. Another phone's camera can scan it with no internet."></div>
+      <p class="status" id="qrNote" role="status"></p>
     </section>
 
     <!-- 4. rooms kept on this phone -->

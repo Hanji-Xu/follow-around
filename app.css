@@ -104,5 +104,7 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
 .toast { position: fixed; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 0.6rem 1rem; border-radius: 10px; font-weight: 700; max-width: calc(100% - 32px); z-index: 9; }
 .foot { padding-top: 1rem; }
 .foot a { display: inline-block; padding: 0.75rem 0.75rem 0.75rem 0; }
+.qr { background: #fff; padding: 14px; align-self: center; width: min(100%, 20rem); }
+.qr img, .qr canvas { width: 100%; height: auto; display: block; }
 .stack { display: flex; flex-direction: column; gap: 1.1rem; }
 .saved li button { flex: 1; text-align: left; justify-content: flex-start; }
