@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; style-src 'self'; img-src 'self' blob: data:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Follow Round</title>
+<title>Follow Around</title>
 <meta name="description" content="Agree on four digits and your workshop table swaps cards, with context. No account, no app store.">
 <meta name="theme-color" content="#f6efe2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,10 +19,10 @@
 <div class="wrap">
   <header class="top">
     <button class="ret back" id="retBtn" type="button" aria-label="Return: leave and get a fresh code" title="Return"><span aria-hidden="true">←</span></button>
-    <a class="brand" href="#" id="brand">follow<b>·</b>round</a>
+    <a class="brand" href="#" id="brand">follow<b>·</b>around</a>
     <nav class="top" aria-label="Main">
-      <button class="link ic" id="navRooms" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.700 6 6M14.500 14.200c.5-.1 1-.2 1.500-.2 3.300 0 6 2.700 6 6"/></svg>rooms</button>
-      <button class="link ic" id="navCard" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-8 8-8s8 3.600 8 8"/></svg>card</button>
+      <button class="link ic" id="navRooms" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><circle class="f" cx="12" cy="3" r="2"/><circle class="f" cx="12" cy="21" r="2"/><circle class="f" cx="3" cy="12" r="2"/><circle class="f" cx="21" cy="12" r="2"/></svg>tables</button>
+      <button class="link ic" id="navCard" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="11" r="2"/><path d="M5.500 16c.5-1.500 1.600-2.200 3-2.200s2.500.7 3 2.200M14.500 10h4M14.500 14h4"/></svg>card</button>
     </nav>
   </header>
 
@@ -32,8 +32,8 @@
     <section class="view" id="viewCard" hidden aria-labelledby="cardTitle">
       <h1 id="cardTitle">your card</h1>
       <form id="cardForm" class="panel" novalidate>
-        <div class="field"><label for="f-name">Name</label><input id="f-name" type="text" autocomplete="name" maxlength="60" required></div>
-        <div class="field"><label for="f-pro">Pronouns</label><input id="f-pro" type="text" maxlength="30" autocapitalize="off" placeholder="she/her · he/him · they/them"></div>
+        <div class="field"><label for="f-name">Name <span aria-hidden="true">*</span></label><input id="f-name" type="text" autocomplete="name" maxlength="60" required></div>
+        <div class="field" role="group" aria-labelledby="proLabel"><span class="lbl" id="proLabel">Pronouns</span><div class="pros" id="pros"><button type="button" class="ghost chip" aria-pressed="false">she/her</button><button type="button" class="ghost chip" aria-pressed="false">he/him</button><button type="button" class="ghost chip" aria-pressed="false">they/them</button><input id="f-pro" type="text" maxlength="30" autocapitalize="off" aria-label="Other pronouns" placeholder="other"></div></div>
         <div class="field"><label for="f-aff">Affiliation</label><input id="f-aff" type="text" autocomplete="organization" maxlength="60" placeholder="University / company"></div>
         <div class="field"><label for="f-about">Work or project</label><input id="f-about" type="text" maxlength="80"></div>
         <div id="fLinks" class="stack"></div>
@@ -46,11 +46,11 @@
     <!-- 2. lobby: your code, or type someone else's -->
     <section class="view" id="viewLobby" hidden aria-labelledby="lobbyTitle">
       <div>
-        <p class="codecap" id="lobbyCap">Your room</p>
-        <div class="coderow"><h1 id="lobbyTitle" class="code"><span class="sr">Room code </span><span id="lobbyCode">····</span></h1><button class="cyc" id="newCodeBtn" type="button" aria-label="New code" title="New code"><span aria-hidden="true">↻</span></button></div>
+        <p class="codecap" id="lobbyCap">Your table</p>
+        <div class="coderow"><h1 id="lobbyTitle" class="code"><span class="sr">Table code </span><span id="lobbyCode">····</span></h1><button class="cyc" id="newCodeBtn" type="button" aria-label="New code" title="New code"><span aria-hidden="true">↻</span></button></div>
         <p class="status" id="lobbyStatus" role="status" aria-live="polite">Opening…</p>
       </div>
-      <ul class="people" id="lobbyPeople" aria-label="People in this room"></ul>
+      <ul class="people" id="lobbyPeople" aria-label="People at this table"></ul>
       
       <button class="go block" id="startBtn" type="button" disabled>Start</button>
       <div class="panel">
@@ -65,7 +65,7 @@
 
     <!-- 3. the deck -->
     <section class="view" id="viewDeck" hidden aria-labelledby="deckH">
-      <h1 class="sr" id="deckH">Room cards</h1>
+      <h1 class="sr" id="deckH">Table cards</h1>
       <div class="field">
         <label for="grpName" id="deckTitle" class="sr">Group name, shared, anyone here can change it</label>
         <input id="grpName" class="grp" type="text" maxlength="80" enterkeyhint="done">
@@ -89,12 +89,12 @@
 
     <!-- 4. rooms kept on this phone -->
     <section class="view" id="viewRooms" hidden aria-labelledby="roomsTitle">
-      <h1 id="roomsTitle">rooms</h1>
+      <h1 id="roomsTitle">tables</h1>
       <ul class="people saved" id="roomsList"></ul>
       <details class="panel"><summary>Export all</summary><div class="stack" id="expAllRow"></div></details>
     </section>
   </main>
-  <footer class="small muted foot">Your card, rooms and notes are remembered by this browser, on this phone only. Clearing browsing data or a private tab erases them. <a id="srcLink" href="https://github.com/Hanji-Xu/follow-around" rel="noopener noreferrer">Source</a></footer>
+  <footer class="small muted foot">Your card, tables and notes are remembered by this browser, on this phone only. Clearing browsing data or a private tab erases them. <a id="srcLink" href="https://github.com/Hanji-Xu/follow-around" rel="noopener noreferrer">Source</a></footer>
 </div>
 <p class="sr" id="announce" aria-live="polite"></p>
 <div class="toast" id="toast" aria-hidden="true" hidden></div>

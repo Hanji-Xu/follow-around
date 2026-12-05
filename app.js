@@ -43,9 +43,14 @@
   function hasCard() { var c = myCard(); return !!(c && c.name && c.links && Object.keys(c.links).length); }
   var MYID = null;
   function myId() { if (MYID) return MYID; var v = store.get("fr:myid", ""); if (!/^[a-f0-9]{24}$/.test(v)) { v = rid() + rid(); store.set("fr:myid", v); } return (MYID = v); }
+  var chips = Array.prototype.slice.call($("pros").querySelectorAll(".chip"));
+  function setPro(v) { var hit = false; chips.forEach(function (b) { var on = b.textContent === v; b.setAttribute("aria-pressed", on ? "true" : "false"); if (on) hit = true; }); $("f-pro").value = hit ? "" : v; }
+  function getPro() { var on = chips.filter(function (b) { return b.getAttribute("aria-pressed") === "true"; })[0]; return on ? on.textContent : strip($("f-pro").value, 30); }
+  chips.forEach(function (b) { b.addEventListener("click", function () { setPro(b.getAttribute("aria-pressed") === "true" ? "" : b.textContent); }); });
+  $("f-pro").addEventListener("input", function () { chips.forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); });
   function buildCardForm() {
     var c = myCard() || { name: "", about: "", links: {} };
-    $("f-name").value = c.name || ""; $("f-pro").value = c.pro || ""; $("f-aff").value = c.aff || ""; $("f-about").value = c.about || c.note || "";
+    $("f-name").value = c.name || ""; setPro(c.pro || ""); $("f-aff").value = c.aff || ""; $("f-about").value = c.about || c.note || "";
     clear($("fLinks")); clear($("fMore"));
     var anyMore = false;
     PLATFORMS.forEach(function (p) {
@@ -65,9 +70,9 @@
     PLATFORMS.forEach(function (p) { var raw = $("f-" + p.k).value; if (!raw.trim()) return; var v = p.parse(raw); if (v) links[p.k] = v; else bad = bad || p; });
     if (!name) { $("cardErr").textContent = "Add your name."; $("f-name").focus(); return; }
     if (bad) { $("cardErr").textContent = "Check your " + bad.label + "."; if (!bad.main) $("moreNets").open = true; $("f-" + bad.k).focus(); return; }
-    if (!Object.keys(links).length) { $("cardErr").textContent = "Add at least one way to reach you: LinkedIn, a network, email or phone."; return; }
+    if (!Object.keys(links).length) { $("cardErr").textContent = "Add at least one contact: any network, email or phone."; $("f-linkedin").focus(); return; }
     $("cardErr").textContent = "";
-    store.set("fr:card", { name: name, pro: strip($("f-pro").value, 30), aff: strip($("f-aff").value, 60), about: strip($("f-about").value, 80), links: links });
+    store.set("fr:card", { name: name, pro: getPro(), aff: strip($("f-aff").value, 60), about: strip($("f-about").value, 80), links: links });
     toast("Card saved.");
     if (room && !room.closed && !room.started && !demo) { members[myId()] = mine(); tellAll({ t: "card", card: mine() }); renderLobby(); show("viewLobby"); }
     else if (room && !room.closed && room.started) { members[myId()] = mine(); tellAll({ t: "card", card: mine() }); openDeck(); }
@@ -120,9 +125,9 @@
     if (resume) { room.started = true; room.roster = resume.roster; room.startedAt = resume.at; room.group = resume.group || null; (resume.members || []).forEach(function (m) { var c = cleanCard(m); if (c) { c.lobby = false; c.offline = true; members[c.id] = c; } }); }
     members[myId()] = mine();
     try { history.replaceState(null, "", "#r" + code); } catch (e) {}
-    setCode(code); $("lobbyCap").textContent = fresh ? "Your room" : "Room";
+    setCode(code); $("lobbyCap").textContent = fresh ? "Your table" : "Table";
     if (room.started) { deckIdx = 0; openDeck(); } else { renderLobby(); show("viewLobby"); }
-    if (!window.Peer) { setStatus("Offline: rooms need a connection. Your saved rooms still work.", "bad"); return; }
+    if (!window.Peer) { setStatus("Offline: tables need a connection. Your saved tables still work.", "bad"); return; }
     setStatus(fresh ? "Share this code" : room.started ? "Reconnecting…" : "Joining " + code + "…");
     startPeer();
   }
@@ -172,7 +177,7 @@
       if (!d || d.t !== "peers" || !Array.isArray(d.peers) || answered) return;
       answered = true; r.asking = false;
       if (d.locked && !(r.started && r.roster && r.roster.indexOf(myId()) >= 0)) lockedOut(r);
-      else if (d.full) setStatus("This room is full (" + MAX_ROOM + "). Tap ↻ for a new code.", "bad");
+      else if (d.full) setStatus("This table is full (" + MAX_ROOM + "). Tap ↻ for a new code.", "bad");
       else { dial(d.peers); if (!openPids().length && d.peers.length <= 1 && !r.started) setStatus("Waiting for others…", "on"); }
       setTimeout(function () { try { c.close(); } catch (e) {} }, 200);
     });
@@ -182,7 +187,7 @@
   function lockedOut(r) {
     if (r !== room) return;
     r.locked = true;
-    setStatus("Room " + r.code + " has already started. Tap ↻ for a new code.", "bad");
+    setStatus("Table " + r.code + " has already started. Tap ↻ for a new code.", "bad");
     clearInterval(r.timer); try { if (r.lobby) r.lobby.destroy(); } catch (e) {} try { r.peer.destroy(); } catch (e) {}
     Object.keys(members).forEach(function (id) { if (id !== myId()) delete members[id]; }); renderLobby();
     $("startBtn").disabled = true; $("newCodeBtn").focus();
@@ -196,7 +201,7 @@
       r.claiming = false;
       if (r !== room || r.closed) return lp.destroy();
       r.lobby = lp; r.creating = false;
-      if (first && !openPids().length && !r.started) setStatus($("lobbyCap").textContent === "Your room" ? "Share this code" : "Nobody else yet. Waiting…", "on");
+      if (first && !openPids().length && !r.started) setStatus($("lobbyCap").textContent === "Your table" ? "Share this code" : "Nobody else yet. Waiting…", "on");
     });
     var served = 0, t0 = Date.now();
     lp.on("connection", function (conn) {
@@ -322,7 +327,7 @@
   function onStart(d) {
     var r = room; if (!r || r.closed || !Array.isArray(d.roster)) return;
     var roster = d.roster.filter(function (x) { return typeof x === "string" && /^[A-Za-z0-9-]{4,64}$/.test(x); }).slice(0, MAX_ROOM), at = Math.min(+d.at || Date.now(), Date.now() + 60000);
-    if (roster.indexOf(myId()) < 0) { if (!r.started) { lockedOut(r); toast("That room started without you."); } return; }
+    if (roster.indexOf(myId()) < 0) { if (!r.started) { lockedOut(r); toast("That table started without you."); } return; }
     if (r.started) { // two people pressed Start at once: merge the lists, keep the earliest time
       var grew = false; roster.forEach(function (id) { if (r.roster.indexOf(id) < 0 && r.roster.length < MAX_ROOM) { r.roster.push(id); grew = true; } });
       if (grew) { tellAll({ t: "card", card: mine() }); refresh(); }
@@ -334,7 +339,7 @@
     members[myId()] = mine();
     tellAll({ t: "start", at: at, by: String(d.by || "").slice(0, 64), roster: roster }); // pass it on so nobody misses it
     tellAll({ t: "card", card: mine() });
-    deckIdx = 0; openDeck(); announce("Room started. " + (roster.length - 1) + (roster.length === 2 ? " card" : " cards") + " to see.");
+    deckIdx = 0; openDeck(); announce("Started. " + (roster.length - 1) + (roster.length === 2 ? " card" : " cards") + " to see.");
   }
 
   // ---------- group name: shared, anyone can edit, the newest edit wins ----------
@@ -373,7 +378,7 @@
     $("grpName").value = g ? g.name : defaultGroup(viewing && viewing.code);
     $("grpNotes").value = store.get("fr:gnotes", {})[recKey()] || "";
     if (viewing) setStatus("Saved on this phone, " + new Date(viewing.at).toLocaleDateString(), "");
-    else if (demo) setStatus("Demo room", "on");
+    else if (demo) setStatus("Demo table", "on");
     else setStatus(connectedText(), missing().length ? "" : "on");
     renderDeck(); keep();
   }
@@ -443,9 +448,9 @@
   function renderRooms() {
     var ul = $("roomsList"); clear(ul);
     var s = rooms();
-    if (!s.length) ul.appendChild(el("li", {}, [el("span", { text: "No rooms yet. They appear here after someone presses Start." })]));
+    if (!s.length) ul.appendChild(el("li", {}, [el("span", { text: "No tables yet. They appear here after Start." })]));
     s.forEach(function (x) {
-      var b = el("button", { cls: "link", type: "button", text: (x.group ? x.group.name : "Room " + x.code) + " · " + x.members.length + " · " + new Date(x.at).toLocaleDateString() });
+      var b = el("button", { cls: "link", type: "button", text: (x.group ? x.group.name : "Table " + x.code) + " · " + x.members.length + " · " + new Date(x.at).toLocaleDateString() });
       b.addEventListener("click", function () { leaveRoom(); viewing = x; deckIdx = 0; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} openDeck(); });
       ul.appendChild(el("li", {}, [b]));
     });
@@ -456,14 +461,14 @@
   function rowsOf(recs) {
     var notes = store.get("fr:notes", {}), out = [];
     recs.forEach(function (r) { r.members.forEach(function (m) {
-      var row = { name: m.name, pro: m.pro || "", aff: m.aff || "", about: m.about || "", note: (notes[m.id] || {}).t || "", group: r.group ? r.group.name : "Room " + r.code, date: new Date(r.at || Date.now()).toISOString().slice(0, 10), did: m.links.linkedin && isDone("linkedin", m.links.linkedin) ? "yes" : "" };
+      var row = { name: m.name, pro: m.pro || "", aff: m.aff || "", about: m.about || "", note: (notes[m.id] || {}).t || "", group: r.group ? r.group.name : "Table " + r.code, date: new Date(r.at || Date.now()).toISOString().slice(0, 10), did: m.links.linkedin && isDone("linkedin", m.links.linkedin) ? "yes" : "" };
       PLATFORMS.forEach(function (p) { var v = m.links[p.k]; row[p.k] = v ? (p.k === "email" || p.k === "phone" ? v : p.url(v) || "") : ""; });
       out.push(row);
     }); });
     return out;
   }
   function currentRecs() { if (viewing) return [viewing]; if (!room) return []; return [{ code: room.code, at: room.startedAt || Date.now(), group: room.group || { name: defaultGroup() }, members: deckPeople() }]; }
-  function stem(recs) { var r = recs[0]; return "Follow Round " + (recs.length === 1 && r ? (r.group ? r.group.name : r.code) : "everyone") + " " + new Date().toISOString().slice(0, 10); }
+  function stem(recs) { var r = recs[0]; return "Follow Around " + (recs.length === 1 && r ? (r.group ? r.group.name : r.code) : "everyone") + " " + new Date().toISOString().slice(0, 10); }
   function download(name, mime, data) { var url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: mime })), a = el("a", { href: url, download: name.replace(/[\\\/:*?"<>|#\u0000-\u001f]/g, "").slice(0, 120) }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000); }
   function safe(v) { v = String(v == null ? "" : v); return /^[=+\-@\t\r|]/.test(v) ? "'" + v : v; } // stops spreadsheet formulas
   function toCsv(rows) { var q = function (v) { v = safe(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return "﻿" + [COLS.map(function (c) { return c[1]; }).join(",")].concat(rows.map(function (r) { return COLS.map(function (c) { return q(r[c[0]]); }).join(","); })).join("\r\n") + "\r\n"; }
@@ -549,7 +554,7 @@
     if (!hasCard()) return;
     leaveRoom(); viewing = null; demo = true;
     room = { code: "4242", started: false, links: {}, closed: false, roster: null, startedAt: 0, group: null };
-    members = {}; members[myId()] = mine(); setCode("4242"); $("lobbyCap").textContent = "Demo room"; show("viewLobby");
+    members = {}; members[myId()] = mine(); setCode("4242"); $("lobbyCap").textContent = "Demo table"; show("viewLobby");
     setStatus("Demo: pretend people are joining.", "on"); renderLobby();
     var r = room;
     FAKE.forEach(function (f, i) { setTimeout(function () { if (room !== r || r.started) return; members[f[0]] = { id: f[0], name: f[1], aff: f[2].split(" · ")[0], about: f[2].split(" · ")[1], lobby: true, links: {} }; announce(f[1] + " joined, " + f[2] + "."); renderLobby(); }, 700 * (i + 1)); });

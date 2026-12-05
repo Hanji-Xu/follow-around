@@ -1,6 +1,6 @@
 {
-  "name": "Follow Round",
-  "short_name": "Follow Round",
+  "name": "Follow Around",
+  "short_name": "Follow Around",
   "description": "Agree on four digits and your workshop table swaps cards, with context.",
   "start_url": "./",
   "scope": "./",

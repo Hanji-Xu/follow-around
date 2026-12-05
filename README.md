@@ -1,4 +1,4 @@
-# Follow Round
+# Follow Around
 
 Agree on four digits, and your whole workshop table connects, with context.
 
@@ -6,8 +6,8 @@ Built for the [CHI 2027 Digital Experience Competition](https://chidigitalexperi
 
 ## The flow
 
-1. **Make your card once**, by hand: name, affiliation, work or project, then LinkedIn, Instagram, X, GitHub, email, phone, and under More: Bluesky, Mastodon, Threads, website.
-2. **Open the page and you already have a room.** A random four-digit code is shown big. Read it to your table. Everyone else types it into the four boxes under it.
+1. **Make your card once**, by hand: name (required), pronouns, affiliation, work or project, then LinkedIn, Instagram, X, GitHub, email, phone, and under More: Bluesky, Mastodon, Threads, website.
+2. **Open the page and you already have a table.** A random four-digit code is shown big. Read it to your table. Everyone else types it into the four boxes under it.
 3. **Names pop in.** As each phone arrives you see their name and what they work on, announced to screen readers too. Links are not shared yet.
 4. **Anyone presses Start** once everyone expected is listed. The room then locks: nobody new can join, and a late or wrong arrival is told to press Return.
 5. **Swipe the deck.** Each person's card, one at a time, with Connect on LinkedIn (and Follow on the rest) one tap away. Write a private "why I connected" note on each card. Name the group together (default "CHI Group #1234"; anyone can rename it, newest edit wins) and keep private notes on the group.
@@ -21,7 +21,7 @@ The interface borrows from the first decade of the web, when linking to someone 
 
 ## Why not just LinkedIn?
 
-A LinkedIn request carries no context, a personal note is paywalled, and the other person may never accept. Connections made by passing phones around are lossy too: searches go unsaved, requests are forgotten, and whoever is shy or at the far end of the table gets left out. Here everyone joins the same way at the same moment. Follow Round keeps the context (where you met, what they work on, why you connected) on your phone whether or not anyone accepts. Each Connect press stays the person's own: the networks have no public API for it and forbid bots, so the app never touches anyone's account.
+A LinkedIn request carries no context, a personal note is paywalled, and the other person may never accept. Connections made by passing phones around are lossy too: searches go unsaved, requests are forgotten, and whoever is shy or at the far end of the table gets left out. Here everyone joins the same way at the same moment. Follow Around keeps the context (where you met, what they work on, why you connected) on your phone whether or not anyone accepts. Each Connect press stays the person's own: the networks have no public API for it and forbid bots, so the app never touches anyone's account.
 
 ## How the connection works
 

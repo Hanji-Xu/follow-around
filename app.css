@@ -1,4 +1,4 @@
-/* Follow Round v5: one column, system fonts, no images, no animation loops. The code and the deck are the loud things. */
+/* Follow Around: one column, system fonts, no images, no animation loops. The code and the deck are the loud things. */
 :root {
   /* Paper, one monospace for every word, typewriter only for numbers. Blue is the typewriter-ribbon blue (--blue) at display size and a darker cut of it (--accent) where small text needs contrast. Visited-link purple marks "connected". */
   --bg: #fbf3e8; --surface: #fbf3e8; --ink: #161412; --muted: #5d574e; --line: #d9cfbd;
@@ -31,7 +31,8 @@ header.top nav { margin-left: auto; }
 .brand b { color: var(--accent); }
 nav.top { display: flex; gap: 0.1rem; white-space: nowrap; }
 .ic { text-decoration: none; gap: 0.35rem; padding-left: 0.4rem; padding-right: 0.4rem; }
-.ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.ic svg .f { fill: currentColor; stroke: none; }
 button, .btn { font: inherit; font-weight: 700; border-radius: 4px; border: 2px solid transparent; padding: 0.65rem 1.1rem; min-height: 48px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; text-decoration: none; text-align: center; }
 .go { background: var(--accent); color: var(--accent-ink); }
 .ret { background: var(--ret); color: var(--ret-ink); }
@@ -44,7 +45,11 @@ button[disabled] { opacity: 0.45; cursor: not-allowed; }
 .row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
 .row > * { flex: 1 1 auto; }
 .panel { display: flex; flex-direction: column; gap: 1.1rem; }
-label { font-weight: 700; display: block; }
+label, .lbl { font-weight: 700; display: block; }
+.pros { display: flex; gap: 0.4rem; align-items: stretch; flex-wrap: wrap; }
+.pros .chip { padding: 0.4rem 0.5rem; font-size: 0.9rem; white-space: nowrap; border-radius: 0; border: 1.5px solid var(--ink); flex: none; }
+.pros .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.pros input { flex: 1; min-width: 4.5rem; }
 input[type=text], input[type=email], input[type=tel], textarea { font: 1rem var(--mono); width: 100%; padding: 0.65rem 0.75rem; border: 1.5px solid var(--ink); border-radius: 0; background: var(--surface); color: var(--ink); min-height: 48px; }
 textarea { min-height: 4.5rem; resize: vertical; }
 .field { display: flex; flex-direction: column; gap: 0.3rem; }

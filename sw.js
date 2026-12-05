@@ -1,4 +1,4 @@
-// Follow Round offline cache: once opened, the app and your saved rooms work with no connection.
+// Follow Around offline cache: once opened, the app and your saved rooms work with no connection.
 // Only same-origin files are cached.
 const CACHE = "follow-round-v6";
 const SHELL = ["./", "index.html", "app.css", "app.js", "vendor/peerjs-1.5.4.min.js", "icon.png", "icon.svg", "manifest.webmanifest"];
