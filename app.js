@@ -569,8 +569,23 @@
     else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast("Copied."); }, function () { download(stem(recs) + ".txt", "text/plain", t); });
     else download(stem(recs) + ".txt", "text/plain", t);
   }
+  // Email to myself: opens the phone's mail app with a tidy list; nothing is sent by this page.
+  function emailSelf(recs) {
+    var rows = rowsOf(recs); if (!rows.length) { toast("Nobody to export yet."); return; }
+    var out = [], last = null;
+    rows.forEach(function (r) {
+      var g = r.group + " · " + r.date; if (g !== last) { out.push((last ? "\n" : "") + "== " + g + " =="); last = g; }
+      out.push(""); out.push(r.name + (r.pro ? " (" + r.pro + ")" : ""));
+      var w = [r.aff, r.about].filter(Boolean).join(" · "); if (w) out.push(w);
+      if (r.note) out.push("Why I connected: " + r.note);
+      PLATFORMS.forEach(function (p) { if (r[p.k]) out.push(p.label + ": " + r[p.k]); });
+    });
+    var body = out.join("\r\n"), me = myCard(), to = me && me.links && me.links.email ? String(me.links.email).replace(/[^A-Za-z0-9.@_+\-]/g, "") : "";
+    if (body.length > 6000) body = body.slice(0, 6000) + "\r\n… (use Export for the full list)";
+    location.href = "mailto:" + to + "?subject=" + encodeURIComponent(stem(recs)) + "&body=" + encodeURIComponent(body);
+  }
   function exportMenu(box, get) {
-    [["Contacts (.vcf)", function () { exp("vcf", get()); }], ["Excel (.xlsx)", function () { exp("xlsx", get()); }], ["Sheets (.csv)", function () { exp("csv", get()); }]]
+    [["Email to myself", function () { emailSelf(get()); }], ["Contacts (.vcf)", function () { exp("vcf", get()); }], ["Excel (.xlsx)", function () { exp("xlsx", get()); }], ["Sheets (.csv)", function () { exp("csv", get()); }]]
       .forEach(function (o) { var b = el("button", { cls: "ghost block", type: "button", text: o[0] }); b.addEventListener("click", o[1]); box.appendChild(b); });
   }
   if (navigator.share) $("textBtn").textContent = "Send all to Notes / text";

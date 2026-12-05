@@ -57,7 +57,10 @@ input[type=text], input[type=email], input[type=tel], textarea { font: 1rem var(
 textarea { min-height: 4.5rem; resize: vertical; }
 .field { display: flex; flex-direction: column; gap: 0.3rem; }
 .err { color: var(--ret); font-size: 0.9rem; }
-details > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+details > summary { cursor: pointer; font-weight: 700; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; list-style: none; padding: 0.65rem 1.1rem; border: 1.5px solid var(--ink); border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after { content: "+"; font-weight: 700; font-size: 1.3rem; line-height: 1; color: var(--accent); }
+details[open] > summary::after { content: "−"; }
 .status { font-size: 0.92rem; color: var(--muted); text-align: center; margin-top: 1rem; }
 .status.bad { color: var(--ret); font-weight: 700; }
 .status.on::before { content: "● "; color: var(--accent); }

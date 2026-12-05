@@ -61,7 +61,10 @@ input[type=text], input[type=email], input[type=tel], textarea { font: 1rem var(
 textarea { min-height: 4.5rem; resize: vertical; }
 .field { display: flex; flex-direction: column; gap: 0.3rem; }
 .err { color: var(--ret); font-size: 0.9rem; }
-details > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+details > summary { cursor: pointer; font-weight: 700; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; list-style: none; padding: 0.65rem 1.1rem; border: 1.5px solid var(--ink); border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after { content: "+"; font-weight: 700; font-size: 1.3rem; line-height: 1; color: var(--accent); }
+details[open] > summary::after { content: "−"; }
 .status { font-size: 0.92rem; color: var(--muted); text-align: center; margin-top: 1rem; }
 .status.bad { color: var(--ret); font-weight: 700; }
 .status.on::before { content: "● "; color: var(--accent); }
@@ -782,8 +785,23 @@ ul.people li.me b::after { content: " ←"; color: var(--accent); font-weight: 4
     else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast("Copied."); }, function () { download(stem(recs) + ".txt", "text/plain", t); });
     else download(stem(recs) + ".txt", "text/plain", t);
   }
+  // Email to myself: opens the phone's mail app with a tidy list; nothing is sent by this page.
+  function emailSelf(recs) {
+    var rows = rowsOf(recs); if (!rows.length) { toast("Nobody to export yet."); return; }
+    var out = [], last = null;
+    rows.forEach(function (r) {
+      var g = r.group + " · " + r.date; if (g !== last) { out.push((last ? "\n" : "") + "== " + g + " =="); last = g; }
+      out.push(""); out.push(r.name + (r.pro ? " (" + r.pro + ")" : ""));
+      var w = [r.aff, r.about].filter(Boolean).join(" · "); if (w) out.push(w);
+      if (r.note) out.push("Why I connected: " + r.note);
+      PLATFORMS.forEach(function (p) { if (r[p.k]) out.push(p.label + ": " + r[p.k]); });
+    });
+    var body = out.join("\r\n"), me = myCard(), to = me && me.links && me.links.email ? String(me.links.email).replace(/[^A-Za-z0-9.@_+\-]/g, "") : "";
+    if (body.length > 6000) body = body.slice(0, 6000) + "\r\n… (use Export for the full list)";
+    location.href = "mailto:" + to + "?subject=" + encodeURIComponent(stem(recs)) + "&body=" + encodeURIComponent(body);
+  }
   function exportMenu(box, get) {
-    [["Contacts (.vcf)", function () { exp("vcf", get()); }], ["Excel (.xlsx)", function () { exp("xlsx", get()); }], ["Sheets (.csv)", function () { exp("csv", get()); }]]
+    [["Email to myself", function () { emailSelf(get()); }], ["Contacts (.vcf)", function () { exp("vcf", get()); }], ["Excel (.xlsx)", function () { exp("xlsx", get()); }], ["Sheets (.csv)", function () { exp("csv", get()); }]]
       .forEach(function (o) { var b = el("button", { cls: "ghost block", type: "button", text: o[0] }); b.addEventListener("click", o[1]); box.appendChild(b); });
   }
   if (navigator.share) $("textBtn").textContent = "Send all to Notes / text";
