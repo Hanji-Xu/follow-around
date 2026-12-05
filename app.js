@@ -114,7 +114,7 @@
   }
 
   // ---------- room transport: a WebRTC mesh over PeerJS. Nobody hosts. ----------
-  // The code is only a meeting point: whichever phone holds the name "followround-v5-<code>" hands
+  // The code is only a meeting point: whichever phone holds the name "followaround-v6-<code>" hands
   // newcomers the list of phones already there, and they all connect directly. If it leaves, another takes over.
   var room = null, members = {}, demo = false;
   function mine() {
